@@ -235,6 +235,7 @@ jobs:
 
     - name: Download previous JSON results for rerun
       if: ${{ github.run_attempt > 1 && !contains(env.SCRIPT_OUTPUT, 'test_') }}
+      continue-on-error: true
       shell: pwsh
       env:
         SFTP_HOST: ${{ secrets.REPORTS_TS_HOST_IP }}
@@ -262,22 +263,51 @@ jobs:
       if: ${{ github.run_attempt > 1 && !contains(env.SCRIPT_OUTPUT, 'test_') }}
       shell: pwsh
       run: |
-        $json = Get-Content $env:PREVIOUS_SCRIPT_JSON -Raw | ConvertFrom-Json
-        $providers = @(
-          $json.PSObject.Properties |
-          Where-Object {
-            @($_.Value.payments | Where-Object { $_.status -eq 'failed' }).Count -gt 0
-          } |
-          ForEach-Object { $_.Name }
-        )
-        if ($providers.Count -eq 0) {
-          throw "Re-run requires at least one provider with failed status in $env:PREVIOUS_SCRIPT_JSON."
+        $rerunMode = 'full'
+        $json = $null
+        $providers = @()
+
+        if (-not (Test-Path $env:PREVIOUS_SCRIPT_JSON)) {
+          Write-Warning "Previous JSON '$env:PREVIOUS_SCRIPT_JSON' not found. Running all providers."
+        } else {
+          $rawJson = Get-Content $env:PREVIOUS_SCRIPT_JSON -Raw
+          if ([string]::IsNullOrWhiteSpace($rawJson)) {
+            Write-Warning "Previous JSON '$env:PREVIOUS_SCRIPT_JSON' is empty. Running all providers."
+          } else {
+            try {
+              $json = $rawJson | ConvertFrom-Json
+            } catch {
+              Write-Warning "Previous JSON '$env:PREVIOUS_SCRIPT_JSON' is invalid. Running all providers."
+            }
+          }
         }
 
-        $providerList = $providers -join ','
-        Write-Host "Providers selected for rerun: $providerList"
-        "providers=$providerList" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-        "RERUN_PROVIDERS=$providerList" | Out-File -FilePath $env:GITHUB_ENV -Append
+        if ($json) {
+          $providers = @(
+            $json.PSObject.Properties |
+            Where-Object {
+              @($_.Value.payments | Where-Object { $_.status -eq 'failed' }).Count -gt 0
+            } |
+            ForEach-Object { $_.Name }
+          )
+        }
+
+        $providers = @(
+          $providers |
+          Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+        )
+
+        if ($providers.Count -gt 0) {
+          $rerunMode = 'partial'
+          $providerList = $providers -join ','
+          Write-Host "Providers selected for rerun: $providerList"
+          "RERUN_PROVIDERS=$providerList" | Out-File -FilePath $env:GITHUB_ENV -Append
+        } else {
+          Write-Host "No failed providers resolved from previous output. Running all providers."
+        }
+
+        "mode=$rerunMode" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+        "RERUN_MODE=$rerunMode" | Out-File -FilePath $env:GITHUB_ENV -Append
 
     - name: Run the script
       if: ${{ !contains(env.SCRIPT_OUTPUT, 'test_') }}
@@ -288,7 +318,7 @@ jobs:
         $scriptOutput = $env:SCRIPT_OUTPUT
         $scriptJson = $env:SCRIPT_JSON
         $providers = $null
-        if ([int]$env:GITHUB_RUN_ATTEMPT -gt 1) {
+        if ([int]$env:GITHUB_RUN_ATTEMPT -gt 1 -and $env:RERUN_MODE -eq 'partial') {
           $scriptOutput = $env:RERUN_SCRIPT_OUTPUT
           $scriptJson = $env:RERUN_SCRIPT_JSON
           $providers = $env:RERUN_PROVIDERS
@@ -313,7 +343,7 @@ jobs:
         python @args
 
     - name: Merge rerun JSON and generate text output
-      if: ${{ github.run_attempt > 1 && !contains(env.SCRIPT_OUTPUT, 'test_') }}
+      if: ${{ github.run_attempt > 1 && !contains(env.SCRIPT_OUTPUT, 'test_') && steps.rerunproviders.outputs.mode == 'partial' }}
       shell: pwsh
       run: |
         python -m payments.json_to_text `
