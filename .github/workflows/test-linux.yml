@@ -1,0 +1,13 @@
+#file: noinspection UndefinedAction,UndefinedParamsPresent
+name: Test payments on Linux
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    uses: ./.github/workflows/test-payments.yml
+    with:
+      runner_label: '["ubuntu-latest"]'

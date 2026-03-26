@@ -1,0 +1,174 @@
+#file: noinspection UndefinedAction,UndefinedParamsPresent
+name: Test payments
+
+on:
+  workflow_call:
+    inputs:
+      runner_label:
+        description: "Runner label to execute mock payments on"
+        required: true
+        type: string
+      python_version:
+        description: "Python version for uv environment"
+        required: false
+        default: "3.14"
+        type: string
+
+jobs:
+  test-payments:
+    runs-on: ${{ fromJson(inputs.runner_label) }}
+
+    permissions:
+      contents: read
+
+    env:
+      ACTUAL_CONTENT: actual.txt
+      COMPARE_SCRIPT: .github/scripts/compare-output.ps1
+      DIFF_FILE: diff.txt
+      MOCKSERVER_LOG: mockserver.log
+      MOCKSERVER_ERROR_LOG: mockserver.err.log
+      PAYMENTS_MOCK_SERVER: http://127.0.0.1:5000
+      REFERENCE_CONTENT: reference.txt
+      REFERENCE_OUTPUT: .github/data/mock_output.txt
+      SCRIPT_JSON: script_output.json
+      SCRIPT_OUTPUT: script_output.txt
+
+    defaults:
+      run:
+        working-directory: payments
+
+    steps:
+    - name: Checkout current repo (payments) into subdir
+      uses: actions/checkout@v4
+      with:
+        path: payments
+
+    - name: Checkout browser repo
+      uses: actions/checkout@v4
+      with:
+        repository: grzegorz-ozanski/browser
+        path: browser
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python_version }}
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
+      with:
+        enable-cache: true
+
+    - name: Create temporary uv workspace
+      shell: pwsh
+      working-directory: ${{ github.workspace }}
+      run: |
+        @'
+        [tool.uv.workspace]
+        members = ["browser", "payments"]
+        '@ | Set-Content -Path pyproject.toml -Encoding utf8NoBOM
+
+    - name: Install dependencies with uv
+      shell: pwsh
+      working-directory: ${{ github.workspace }}
+      run: |
+        uv sync --package payments --group dev
+
+    - name: Prepare mock credentials
+      shell: pwsh
+      run: |
+        $providers = uv run --package payments payments --list-providers
+
+        if (-not $providers) {
+          throw 'Could not read providers list from payments --list-providers.'
+        }
+
+        $envLines = foreach ($provider in $providers) {
+          $name = $provider.ToUpperInvariant()
+          "${name}_USERNAME=mock"
+          "${name}_PASSWORD=mock"
+        }
+
+        $envLines | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+    - name: Start mock server
+      shell: pwsh
+      run: |
+        $workspaceRoot = Resolve-Path (Join-Path (Get-Location) '..')
+        $stdout = Join-Path (Get-Location) $env:MOCKSERVER_LOG
+        $stderr = Join-Path (Get-Location) $env:MOCKSERVER_ERROR_LOG
+        $process = Start-Process -FilePath 'uv' `
+          -ArgumentList @('run', '--package', 'payments', 'mockserver') `
+          -WorkingDirectory $workspaceRoot `
+          -RedirectStandardOutput $stdout `
+          -RedirectStandardError $stderr `
+          -PassThru
+        if (-not $process) {
+          throw 'Failed to start mockserver process.'
+        }
+        "MOCKSERVER_PID=$($process.Id)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+    - name: Wait for mock server
+      shell: pwsh
+      run: |
+        $uri = "$env:PAYMENTS_MOCK_SERVER/vectra"
+        for ($attempt = 1; $attempt -le 30; $attempt++) {
+          try {
+            $response = Invoke-WebRequest -Uri $uri -TimeoutSec 2
+            if ($response.StatusCode -lt 400) {
+              Write-Host "Mock server is ready after $attempt attempts."
+              exit 0
+            }
+          } catch {
+            Start-Sleep -Seconds 1
+          }
+        }
+        throw "Mock server did not become ready at $uri."
+
+    - name: Run payments against mock server
+      shell: pwsh
+      working-directory: ${{ github.workspace }}
+      run: |
+        uv run --package payments payments -v -t -o payments/${env:SCRIPT_OUTPUT} -j payments/${env:SCRIPT_JSON}
+
+    - name: Compare script output with mock reference
+      id: compare
+      shell: pwsh
+      run: |
+        pwsh -File ${env:COMPARE_SCRIPT} `
+          ${env:SCRIPT_OUTPUT} `
+          ${env:REFERENCE_OUTPUT} `
+          -ComparedActual ${env:ACTUAL_CONTENT} `
+          -ComparedExpected ${env:REFERENCE_CONTENT} `
+          -Diff ${env:DIFF_FILE} `
+          -ResultJson ${env:SCRIPT_JSON}
+
+    - name: Fail when mock output changed
+      if: ${{ steps.compare.outputs.status == 'changed' }}
+      shell: pwsh
+      run: |
+        throw "Mock payments output differs from ${env:REFERENCE_OUTPUT}."
+
+    - name: Upload mock artifacts
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: mock-payments-${{ runner.os }}
+        if-no-files-found: ignore
+        retention-days: 7
+        path: |
+          payments/actual.txt
+          payments/diff.txt
+          payments/mockserver.err.log
+          payments/mockserver.log
+          payments/reference.txt
+          payments/script_output.json
+          payments/script_output.txt
+
+    - name: Stop mock server
+      if: always()
+      shell: pwsh
+      run: |
+        if ($env:MOCKSERVER_PID) {
+          Stop-Process -Id ([int]$env:MOCKSERVER_PID) -Force -ErrorAction SilentlyContinue
+        }

@@ -201,12 +201,12 @@ CI covers:
 - Secret masking in logs via PowerShell filters
 
 > See [README_actions.md](.github/README_actions.md) for full workflow logic.  
-> Reference output used in CI is downloaded from a private repo to avoid exposing sensitive data. Any change to output must be explicitly reviewed and committed.  
-> For security reasons, CI tests are run only in private repo copy
+> Production reference output is downloaded from a private repo to avoid exposing sensitive data. Any change to output must be explicitly reviewed and committed.  
+> Mock-based CI workflows can run in the public repo on push and pull request, while real-provider runs remain private-repo only.
 
 ### 🏃 Dynamic runner selection in reusable workflows
 
-CI schedulers for Linux and Windows use a shared reusable workflow defined in `run-tests.yml`.  
+Linux and Windows payment runs use a shared reusable workflow defined in `run-payments.yml`.  
 The runner is passed via the `runner-label` input, allowing flexible execution on different platforms.
 
 Due to GitHub Actions limitations, this input must be a **JSON-formatted string array**, which is then converted to a real list using `fromJson()`:

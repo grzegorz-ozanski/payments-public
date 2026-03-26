@@ -24,6 +24,7 @@ def setup_args(monkeypatch: MonkeyPatch, output: str = '') -> None:
         clear_profile_on_exit=False,
         chrome_path=None,
         headless=True,
+        list_providers=False,
         output=output,
         persistent_profile_dir='',
         provider='',
@@ -40,19 +41,36 @@ def setup_args(monkeypatch: MonkeyPatch, output: str = '') -> None:
 def test_parse_args_defaults(monkeypatch: MonkeyPatch) -> None:
     monkeypatch.setattr(sys, 'argv', ['prog'])
     args = main.parse_args()
+    assert args.list_providers is False
     assert args.verbose is False
     assert args.trace is False
     assert args.provider == ''
 
 
+def test_main_lists_providers_without_banner(monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]) -> None:
+    monkeypatch.setattr(main, 'parse_args', lambda: argparse.Namespace(
+        list_providers=True
+    ))
+    monkeypatch.setattr(main, 'print_available_provider_names', lambda config_path=main.DEFAULT_PROVIDERS_CONFIG: print('pgnig\nenerga'))
+
+    result = main.main()
+
+    out = capsys.readouterr().out.splitlines()
+    assert result == 0
+    assert 'Starting at' not in '\n'.join(out)
+    assert out == ['pgnig', 'energa']
+
+
 def test_main_prints_output(monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]) -> None:
     setup_args(monkeypatch)
-    with (patch('payments.main.PaymentsManager') as mock_mgr_cls,
-          patch('payments.main.LookupList') as mock_lookup):
+    with patch('payments.main.PaymentsManager') as mock_mgr_cls:
         dummy_mgr = MagicMock()
         dummy_mgr.collect.return_value = 'TEST_OUTPUT'
         mock_mgr_cls.return_value = dummy_mgr
-        mock_lookup.return_value.__getitem__.return_value = ['provider']
+        providers_list = MagicMock()
+        providers_list.__getitem__.return_value = ['provider']
+        monkeypatch.setattr(main, 'get_providers_list',
+                            lambda config_path=main.DEFAULT_PROVIDERS_CONFIG: providers_list)
 
         main.main()
         out = capsys.readouterr().out
@@ -65,12 +83,14 @@ def test_main_writes_to_file(monkeypatch: MonkeyPatch) -> None:
     dummy_file.close()
     setup_args(monkeypatch, dummy_path)
 
-    with (patch('payments.main.PaymentsManager') as mock_mgr_cls,
-          patch('payments.main.LookupList') as mock_lookup):
+    with patch('payments.main.PaymentsManager') as mock_mgr_cls:
         mgr = MagicMock()
         mgr.collect.return_value = 'WYNIK'
         mock_mgr_cls.return_value = mgr
-        mock_lookup.return_value.__getitem__.return_value = ['provider']
+        providers_list = MagicMock()
+        providers_list.__getitem__.return_value = ['provider']
+        monkeypatch.setattr(main, 'get_providers_list',
+                            lambda config_path=main.DEFAULT_PROVIDERS_CONFIG: providers_list)
 
         main.main()
 
