@@ -51,7 +51,7 @@ def test_main_lists_providers_without_banner(monkeypatch: MonkeyPatch, capsys: C
     monkeypatch.setattr(main, 'parse_args', lambda: argparse.Namespace(
         list_providers=True
     ))
-    monkeypatch.setattr(main, 'print_available_provider_names', lambda config_path=main.DEFAULT_PROVIDERS_CONFIG: print('pgnig\nenerga'))
+    monkeypatch.setattr(main, 'print_available_provider_names', lambda config_path=None: print('pgnig\nenerga'))
 
     result = main.main()
 
@@ -69,8 +69,7 @@ def test_main_prints_output(monkeypatch: MonkeyPatch, capsys: CaptureFixture[str
         mock_mgr_cls.return_value = dummy_mgr
         providers_list = MagicMock()
         providers_list.__getitem__.return_value = ['provider']
-        monkeypatch.setattr(main, 'get_providers_list',
-                            lambda config_path=main.DEFAULT_PROVIDERS_CONFIG: providers_list)
+        monkeypatch.setattr(main, 'get_providers_list', lambda config_path=None: providers_list)
 
         main.main()
         out = capsys.readouterr().out
@@ -89,8 +88,7 @@ def test_main_writes_to_file(monkeypatch: MonkeyPatch) -> None:
         mock_mgr_cls.return_value = mgr
         providers_list = MagicMock()
         providers_list.__getitem__.return_value = ['provider']
-        monkeypatch.setattr(main, 'get_providers_list',
-                            lambda config_path=main.DEFAULT_PROVIDERS_CONFIG: providers_list)
+        monkeypatch.setattr(main, 'get_providers_list', lambda config_path=None: providers_list)
 
         main.main()
 

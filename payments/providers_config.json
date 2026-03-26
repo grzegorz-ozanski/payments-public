@@ -1,0 +1,44 @@
+{
+  "locations": {
+    "hodowlana": "Hodowlana",
+    "bryla": "Bryla",
+    "sezamowa": "Sezamowa"
+  },
+  "providers": [
+    {
+      "name": "pgnig",
+      "locations": ["sezamowa"]
+    },
+    {
+      "name": "energa",
+      "locations": ["hodowlana", "bryla", "sezamowa"]
+    },
+    {
+      "name": "actum",
+      "location": "hodowlana"
+    },
+    {
+      "name": "multimedia",
+      "accounts": {
+        "90": "hodowlana",
+        "77": "sezamowa"
+      }
+    },
+    {
+      "name": "pewik",
+      "locations": ["sezamowa"]
+    },
+    {
+      "name": "opec",
+      "locations": ["sezamowa"]
+    },
+    {
+      "name": "nordhome",
+      "location": "bryla"
+    },
+    {
+      "name": "vectra",
+      "locations": ["sezamowa"]
+    }
+  ]
+}
