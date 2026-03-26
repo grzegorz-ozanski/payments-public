@@ -19,7 +19,7 @@ PASSWORD_INPUT = Locator(By.NAME, 'accessPin')
 
 READING_ADDRESS = Locator(By.CLASS_NAME, 'reading-adress')
 INVOICES_MENU = Locator(By.XPATH, '//*[@class="menu-element" and normalize-space()="Faktury"]')
-ALL_INVOICES_PAID_ELEMENT = Locator(By.XPATH, '//div[contains(@class,"last-invoice") and contains(@class,"blue")]')
+ALL_INVOICES_PAID_ELEMENT = Locator(By.XPATH, '//strong[contains(text(), "Faktury są opłacone")]')
 ALL_INVOICES_PAID_TEXT = 'Faktury są opłacone'
 OVERPAID_TEXT = 'Kwota nadpłaty:'
 
