@@ -3,22 +3,17 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
     <title>Karta obiektu | eBOK</title>
-
     <script src="/opec/Scripts/jquery-3.7.1.min.js" type="text/javascript"></script>
     <script src="/opec/Scripts/jquery.validate.min.js" type="text/javascript"></script>
     <script src="/opec/Scripts/jquery.validate.unobtrusive.min.js" type="text/javascript"></script>
     <script src="/opec/Scripts/jquery.unobtrusive-ajax.min.js" type="text/javascript"></script>
-
     <script src="/opec/Scripts/SoftHard.v1.37.js" type="text/javascript"></script>
     <script src="/opec/Scripts/messages_pl.js" type="text/javascript"></script>
     <script src="/opec/Scripts/jquery.form-4.3.0.min.js" type="text/javascript"></script>
-
-
     <script src="/opec/Content/LayoutParts/flatpickr.min.js" type="text/javascript"></script>
     <script src="/opec/Content/LayoutParts/slimselect.min.js" type="text/javascript"></script>
     <script src="/opec/Content/LayoutParts/dataTables-1.13.6.min.js" type="text/javascript"></script>
     <script src="/opec/Content/LayoutParts/splide-4.1.3.min.js" type="text/javascript"></script>
-
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var ua = window.navigator.userAgent;
@@ -29,46 +24,31 @@
             }
         });
     </script>
-
     <link rel="stylesheet" href="/opec/Content/Main.v1.9.css">
     <link rel="stylesheet" href="/opec/Content/Site.css">
-
     <link rel="stylesheet" href="/opec/Content/LayoutParts/sh.css?v=3">
     <link rel="stylesheet" href="/opec/Content/LayoutParts/ZG.css?v=639091032923239648">
     <link rel="stylesheet" type="text/css" href="/opec/Content/LayoutParts/sh-custom.css">
-
-
     <link rel="icon" href="/opec/content/favicon.ico">
 </head>
-
-
 <body id="app">
-
-
 <header>
     <div class="center">
-
         <span class="sh-menu-ico sh-clickable" role="button" tabindex="0" onclick="shShowSidebar()"
-              title="PokaĹĽ/ukryj pasek boczny">
+              title="Pokaż/ukryj pasek boczny">
             <svg><use xlink:href="#menu"></use></svg>
         </span>
-
         <div class="sh-title">
             <div>eBOK</div>
-
         </div>
-
-
         <span class="sh-toggle shh-hide-below-sm sh-clickable" sh-toggle-for-id="app" sh-toggle-switch="wcag-hc"
-              title="Zmiana kolorĂłw na mniej lub bardziej kontrastowe" tabindex="0">
+              title="Zmiana kolorów na mniej lub bardziej kontrastowe" tabindex="0">
                 <svg><use xlink:href="#contrast"></use></svg>
             </span>
         <span class="sh-toggle shh-hide-below-sm sh-clickable" sh-toggle-for-id="app" sh-toggle-switch="wcag-fs"
               title="Zmiana rozmiaru czcionki" tabindex="0">
                 <svg><use xlink:href="#zoom-in"></use></svg>
             </span>
-
-
         <div class="sh-user-menu" tabindex="0">
             <div>
                 <span class="sh-toggle shh-hide-below-sm sh-clickable"><svg height="24" viewBox="0 0 24 24" width="24"><path
@@ -91,7 +71,6 @@
                 </ul>
             </div>
         </div>
-
         <div class="sh-user-menu" tabindex="0">
             <div>
                 <span class="sh-toggle shh-hide-below-sm sh-clickable"><svg><use xlink:href="#user"></use></svg></span>
@@ -109,7 +88,6 @@
                             <use xlink:href="#logout"></use>
                         </svg>
                         <span>Wyloguj<br><small>GREGGOR</small></span></li>
-
                     <li class="sh-clickable "
                         onclick="SHL('/opec/s/h?idd=mQlg9_L3SndaxaOTU1o8dEk5Rj2ZTRMYpxG7U98Yt3M1')" role="button"
                         onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=mQlg9_L3SndaxaOTU1o8dEk5Rj2ZTRMYpxG7U98Yt3M1\')')"
@@ -118,14 +96,13 @@
                             <path d="M12,12H19C18.47,16.11 15.72,19.78 12,20.92V12H5V6.3L12,3.19M12,1L3,5V11C3,16.55 6.84,21.73 12,23C17.16,21.73 21,16.55 21,11V5L12,1Z"
                                   xmlns="http://www.w3.org/2000/svg"></path>
                         </svg>
-                        <span>Zmiana hasĹ‚a</span></li>
-
+                        <span>Zmiana hasła</span></li>
                     <li class="sh-toggle shh-hide-above-sm sh-clickable" sh-toggle-for-id="app"
                         sh-toggle-switch="wcag-hc" tabindex="0">
                         <svg>
                             <use xlink:href="#contrast"></use>
                         </svg>
-                        Zmiana kolorĂłw na mniej lub bardziej kontrastowe
+                        Zmiana kolorów na mniej lub bardziej kontrastowe
                     </li>
                     <li class="sh-toggle shh-hide-above-sm sh-clickable" sh-toggle-for-id="app"
                         sh-toggle-switch="wcag-fs" tabindex="0">
@@ -134,19 +111,14 @@
                         </svg>
                         Zmiana rozmiaru czcionki
                     </li>
-
                 </ul>
             </div>
         </div>
     </div>
 </header>
-
-
 <content>
     <div class="center">
         <div id="sh-sidebar" class="sh-sidebar show">
-
-
             <nav class="sh-nav" role="navigation">
                 <ul class="level-0">
                     <li>
@@ -164,7 +136,7 @@
                                     <path d="M20,2A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H6L2,22V4C2,2.89 2.9,2 4,2H20M4,4V17.17L5.17,16H20V4H4M6,7H18V9H6V7M6,11H15V13H6V11Z"
                                           xmlns="http://www.w3.org/2000/svg"></path>
                                 </svg>
-                                WiadomoĹ›ci
+                                Wiadomości
                             </li>
                             <li class="sh-nav-item" id="sh-nav-id2" tabindex="-1"
                                 sh-nav-to="/opec/s/h?idd=ccbV3KrAVyEtQxrgalOHgD-IInu9zwEyuwIQYlT4jZntPBOB-DfbMg2"
@@ -173,7 +145,7 @@
                                     <path d="M12,12H19C18.47,16.11 15.72,19.78 12,20.92V12H5V6.3L12,3.19M12,1L3,5V11C3,16.55 6.84,21.73 12,23C17.16,21.73 21,16.55 21,11V5L12,1Z"
                                           xmlns="http://www.w3.org/2000/svg"></path>
                                 </svg>
-                                ZmieĹ„ hasĹ‚o
+                                Zmień hasło
                             </li>
                         </ul>
                     </li>
@@ -202,7 +174,7 @@
                                     <path d="M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z"
                                           xmlns="http://www.w3.org/2000/svg"></path>
                                 </svg>
-                                ZgĹ‚oszenia
+                                Zgłoszenia
                             </li>
                             <li class="sh-nav-item" id="sh-nav-id6" tabindex="-1"
                                 sh-nav-to="/opec/s/h?idd=fCvbSymNQ9Pq7wrb6-RnIdos9LAsFniHTal-84aPE201" sh-nav-target="">
@@ -219,7 +191,7 @@
                                     <path d="M4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M4,6V18H11V6H4M20,18V6H18.76C19,6.54 18.95,7.07 18.95,7.13C18.88,7.8 18.41,8.5 18.24,8.75L15.91,11.3L19.23,11.28L19.24,12.5L14.04,12.47L14,11.47C14,11.47 17.05,8.24 17.2,7.95C17.34,7.67 17.91,6 16.5,6C15.27,6.05 15.41,7.3 15.41,7.3L13.87,7.31C13.87,7.31 13.88,6.65 14.25,6H13V18H15.58L15.57,17.14L16.54,17.13C16.54,17.13 17.45,16.97 17.46,16.08C17.5,15.08 16.65,15.08 16.5,15.08C16.37,15.08 15.43,15.13 15.43,15.95H13.91C13.91,15.95 13.95,13.89 16.5,13.89C19.1,13.89 18.96,15.91 18.96,15.91C18.96,15.91 19,17.16 17.85,17.63L18.37,18H20M8.92,16H7.42V10.2L5.62,10.76V9.53L8.76,8.41H8.92V16Z"
                                           xmlns="http://www.w3.org/2000/svg"></path>
                                 </svg>
-                                Odczyty licznikĂłw
+                                Odczyty liczników
                             </li>
                         </ul>
                     </li>
@@ -230,7 +202,7 @@
                                 <use xlink:href="#none"></use>
                             </svg>
                         </svg>
-                        AktualnoĹ›ci
+                        Aktualności
                     </li>
                     <li class="sh-nav-item" id="sh-nav-id9" tabindex="0"
                         sh-nav-to="/opec/s/h?idd=A7OtoN-TN_AfxLqf0bIuTkDjtYDQHV9i90fByIId2101" sh-nav-target="_blank">
@@ -248,13 +220,10 @@
                                 <use xlink:href="#none"></use>
                             </svg>
                         </svg>
-                        Cennik UsĹ‚ug Dodatkowych
+                        Cennik Usług Dodatkowych
                     </li>
-
                 </ul>
             </nav>
-
-
             <script>
                 sessionStorage['cpSessionRenewalPeriod'] = JSON.stringify(300);
                 sessionStorage['cpSessionTimeOut'] = JSON.stringify(300);
@@ -273,21 +242,13 @@
                 sessionStorage['cpCallbackErrorLink'] = '/opec/Home/CallbackErrorPartial';
                 sessionStorage['cpTitle'] = 'eBOK';
             </script>
-
-
         </div>
-
-
         <div id="_MainContentFocus" tabindex="-1"></div>
-
         <div id="_MainContent" class="sh-main">
             <script>
                 SHSetTitle('Karta obiektu');
             </script>
-
             <sh-blok>
-
-
                 <div class="sh-box-112 sh-box-111 ">
                     <div class="__v1 sh-header sh-card ">
                         <div class="_big">
@@ -298,49 +259,39 @@
                             <h1>Karta obiektu</h1></div>
                         <div class="sh-prop "><span>Id:</span><span>     12172</span></div>
                         <div class="sh-prop "><span>Adres:</span><span>GDYNIA, SEZAMOWA   21</span></div>
-                        <div class="sh-prop "><span>Kontrahent:</span><span>OĹ»AĹSKI GRZEGORZ, SZCZEPAĹSKA-OĹ»AĹSKA MAGDALENA</span>
+                        <div class="sh-prop "><span>Kontrahent:</span><span>OŻAŃSKI GRZEGORZ, SZCZEPAŃSKA-OŻAŃSKA MAGDALENA</span>
                         </div>
                     </div>
                 </div>
-
-
                 <div class="sh-box-112 sh-box-111 ">
                     <div class="sh-card ">
-
-
                         <div class="shh-flex-row">
                             <div>
                                 <span class="shf-s15 shf-w7">Aktualne saldo</span>
-                                <br><span class="shf-s09 shf-w5 shf-csec">Do zapĹ‚aty</span>
+                                <br><span class="shf-s09 shf-w5 shf-csec">Do zapłaty</span>
                             </div>
                             <span class="shf-s30 shf-w5 shf-csec">2&nbsp;224,08</span>
                         </div>
-
                         <div>
-                            <span><br>SkĹ‚adniki:</span>
-                            <div class="__pod shh-flex-row"><span>Za ciepĹ‚o (nie obejmuje spraw sÄ…dowych) - NaleĹĽnoĹ›Ä‡ gĹ‚Ăłwna</span><span
+                            <span><br>Składniki:</span>
+                            <div class="__pod shh-flex-row"><span>Za ciepło (nie obejmuje spraw sądowych) - Należność główna</span><span
                                     class="shf-w5  shf-csec">-2&nbsp;224,08</span></div>
-
-
                         </div>
                     </div>
                 </div>
-
-
                 <div class="sh-box-111">
                     <div class="sh-card">
                         <h2>Historia finansowa</h2>
                         <p>
-                            Tabela zawiera dane finansowe obiektu dla ostatnich 12 miesiÄ™cy.
-                            <span class="no-print">SzczegĂłĹ‚y dotyczÄ…ce pĹ‚atnoĹ›ci sÄ… dostÄ™pne po wskazaniu wybranego miesiÄ…ca.</span>
+                            Tabela zawiera dane finansowe obiektu dla ostatnich 12 miesięcy.
+                            <span class="no-print">Szczegóły dotyczące płatności są dostępne po wskazaniu wybranego miesiąca.</span>
                         </p>
-
                         <table class="sh-table" id="D356f1aa-8017-4188-92b5-f499ca0bb107">
                             <thead>
                             <tr>
-                                <th>MiesiÄ…c</th>
-                                <th class="__a-r">ObciÄ…ĹĽenia</th>
-                                <th class="__a-r">WpĹ‚aty</th>
+                                <th>Miesiąc</th>
+                                <th class="__a-r">Obciążenia</th>
+                                <th class="__a-r">Wpłaty</th>
                                 <th class="__a-r">Saldo</th>
                                 <th>Wynik</th>
                             </tr>
@@ -350,128 +301,126 @@
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=40gcUv2bFwyGLS45t-WDj6IHTAqyW5dm939pwY-1PngmzN7SHR2EPLIw80ERi_TLQkqFFwPyIEBb37DzHe_mWJV_tsLV0zDwn28EOaap_I41\')')"
                                 onclick="SHL('/opec/s/h?idd=40gcUv2bFwyGLS45t-WDj6IHTAqyW5dm939pwY-1PngmzN7SHR2EPLIw80ERi_TLQkqFFwPyIEBb37DzHe_mWJV_tsLV0zDwn28EOaap_I41')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2026-03</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">0,00</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">0,00</td>
+                                <td data-label="Miesiąc">2026-03</td>
+                                <td class="__a-r" data-label="Obciążenia">0,00</td>
+                                <td class="__a-r" data-label="Wpłaty">0,00</td>
                                 <td class="__a-r" data-label="Saldo">-2224,08</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             <tr class="exe"
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=m1IimXw2tunVSoVXt4u1iNoStdDAk08aJlZm1fT_m9M0UYuMzeyLngvG1-gyYkXo73-46LMYQMHaxteKbEN2ZXUyUEqTBmxhww3vbOQ1Hro1\')')"
                                 onclick="SHL('/opec/s/h?idd=m1IimXw2tunVSoVXt4u1iNoStdDAk08aJlZm1fT_m9M0UYuMzeyLngvG1-gyYkXo73-46LMYQMHaxteKbEN2ZXUyUEqTBmxhww3vbOQ1Hro1')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2026-02</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">2224,08</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">2342,59</td>
+                                <td data-label="Miesiąc">2026-02</td>
+                                <td class="__a-r" data-label="Obciążenia">2224,08</td>
+                                <td class="__a-r" data-label="Wpłaty">2342,59</td>
                                 <td class="__a-r" data-label="Saldo">-2224,08</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             <tr class="exe"
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=RB1EYPm991NVQs3Zl-pJtMJrF_7_Iaf9ffYm1iAi6kW3TJhfJ1-Zci0hMJ9cOs8xTEIrWigpaT0-pV7reiUP_hVfc4MWfcCx7bn-vltbrDU1\')')"
                                 onclick="SHL('/opec/s/h?idd=RB1EYPm991NVQs3Zl-pJtMJrF_7_Iaf9ffYm1iAi6kW3TJhfJ1-Zci0hMJ9cOs8xTEIrWigpaT0-pV7reiUP_hVfc4MWfcCx7bn-vltbrDU1')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2026-01</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">2342,59</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">2007,06</td>
+                                <td data-label="Miesiąc">2026-01</td>
+                                <td class="__a-r" data-label="Obciążenia">2342,59</td>
+                                <td class="__a-r" data-label="Wpłaty">2007,06</td>
                                 <td class="__a-r" data-label="Saldo">-2342,59</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             <tr class="exe"
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=m1IimXw2tunVSoVXt4u1iNoStdDAk08aJlZm1fT_m9M0UYuMzeyLngvG1-gyYkXo73-46LMYQMHaxteKbEN2ZdKxlrOcpAYP4m6tNDYpaYU1\')')"
                                 onclick="SHL('/opec/s/h?idd=m1IimXw2tunVSoVXt4u1iNoStdDAk08aJlZm1fT_m9M0UYuMzeyLngvG1-gyYkXo73-46LMYQMHaxteKbEN2ZdKxlrOcpAYP4m6tNDYpaYU1')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2025-12</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">2007,06</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">2780,04</td>
+                                <td data-label="Miesiąc">2025-12</td>
+                                <td class="__a-r" data-label="Obciążenia">2007,06</td>
+                                <td class="__a-r" data-label="Wpłaty">2780,04</td>
                                 <td class="__a-r" data-label="Saldo">-2007,06</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             <tr class="exe"
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=RB1EYPm991NVQs3Zl-pJtMJrF_7_Iaf9ffYm1iAi6kW3TJhfJ1-Zci0hMJ9cOs8xTEIrWigpaT0-pV7reiUP_m6WrNA4MZlt9fr5W5z03sE1\')')"
                                 onclick="SHL('/opec/s/h?idd=RB1EYPm991NVQs3Zl-pJtMJrF_7_Iaf9ffYm1iAi6kW3TJhfJ1-Zci0hMJ9cOs8xTEIrWigpaT0-pV7reiUP_m6WrNA4MZlt9fr5W5z03sE1')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2025-11</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">1410,02</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">0,00</td>
+                                <td data-label="Miesiąc">2025-11</td>
+                                <td class="__a-r" data-label="Obciążenia">1410,02</td>
+                                <td class="__a-r" data-label="Wpłaty">0,00</td>
                                 <td class="__a-r" data-label="Saldo">-2780,04</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             <tr class="exe"
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=lZGDCxvjFQ6v0SL74rAJmeZZtkn3iIoqmxZhP82wkxv-RFH19eOaAg6E5ND1sFeYPQtLH5KW5Y_5GdDYH3jZ2N3otAMKWKsZRMcpSGTLfVA1\')')"
                                 onclick="SHL('/opec/s/h?idd=lZGDCxvjFQ6v0SL74rAJmeZZtkn3iIoqmxZhP82wkxv-RFH19eOaAg6E5ND1sFeYPQtLH5KW5Y_5GdDYH3jZ2N3otAMKWKsZRMcpSGTLfVA1')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2025-10</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">1370,02</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">840,16</td>
+                                <td data-label="Miesiąc">2025-10</td>
+                                <td class="__a-r" data-label="Obciążenia">1370,02</td>
+                                <td class="__a-r" data-label="Wpłaty">840,16</td>
                                 <td class="__a-r" data-label="Saldo">-1370,02</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             <tr class="exe"
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=H1vG6ApJhUGWwIm8QvT_dmqXMiEJHArfSd6KmWotGVr3uadJr44UwahtfSnRib554Yk28_FPDXUFTMFL2vcofHII49bNQCG303KPOSdNLsQ1\')')"
                                 onclick="SHL('/opec/s/h?idd=H1vG6ApJhUGWwIm8QvT_dmqXMiEJHArfSd6KmWotGVr3uadJr44UwahtfSnRib554Yk28_FPDXUFTMFL2vcofHII49bNQCG303KPOSdNLsQ1')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2025-09</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">840,16</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">736,49</td>
+                                <td data-label="Miesiąc">2025-09</td>
+                                <td class="__a-r" data-label="Obciążenia">840,16</td>
+                                <td class="__a-r" data-label="Wpłaty">736,49</td>
                                 <td class="__a-r" data-label="Saldo">-840,16</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             <tr class="exe"
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=7WjwsRZg6fMGZ50gS-IouG7xPO0IEkKmi2TIsEiGAPzWMvw38nr-O9NrLpl8aizGvoFSWtJuK9AXZr2eZfmA2OCJpY5-9EO9VgqcLQJ_-wo1\')')"
                                 onclick="SHL('/opec/s/h?idd=7WjwsRZg6fMGZ50gS-IouG7xPO0IEkKmi2TIsEiGAPzWMvw38nr-O9NrLpl8aizGvoFSWtJuK9AXZr2eZfmA2OCJpY5-9EO9VgqcLQJ_-wo1')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2025-08</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">736,49</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">674,28</td>
+                                <td data-label="Miesiąc">2025-08</td>
+                                <td class="__a-r" data-label="Obciążenia">736,49</td>
+                                <td class="__a-r" data-label="Wpłaty">674,28</td>
                                 <td class="__a-r" data-label="Saldo">-736,49</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             <tr class="exe"
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=0hRgxLpnAwcLZCl6yrkOJAtYV_DDQt0s-OfGgMf6rK5iTTwaBHHF4y-ORG4N4Iw8rrPI6Dit9R6u5fPq0avMnmx5mkYvBn5snh6heJTHOhw1\')')"
                                 onclick="SHL('/opec/s/h?idd=0hRgxLpnAwcLZCl6yrkOJAtYV_DDQt0s-OfGgMf6rK5iTTwaBHHF4y-ORG4N4Iw8rrPI6Dit9R6u5fPq0avMnmx5mkYvBn5snh6heJTHOhw1')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2025-07</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">674,28</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">524,21</td>
+                                <td data-label="Miesiąc">2025-07</td>
+                                <td class="__a-r" data-label="Obciążenia">674,28</td>
+                                <td class="__a-r" data-label="Wpłaty">524,21</td>
                                 <td class="__a-r" data-label="Saldo">-674,28</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             <tr class="exe"
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=Ci9iuiDpLjWX52KiTrGdl1_T5JSKZIhhvtLBpReJeuVIhCJOialtZF9nOpe7Yhw5y1GB7LsBGQcIocIBzoftf3PoPgSyU0tL1cHXjpqAbhs1\')')"
                                 onclick="SHL('/opec/s/h?idd=Ci9iuiDpLjWX52KiTrGdl1_T5JSKZIhhvtLBpReJeuVIhCJOialtZF9nOpe7Yhw5y1GB7LsBGQcIocIBzoftf3PoPgSyU0tL1cHXjpqAbhs1')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2025-06</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">524,21</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">726,94</td>
+                                <td data-label="Miesiąc">2025-06</td>
+                                <td class="__a-r" data-label="Obciążenia">524,21</td>
+                                <td class="__a-r" data-label="Wpłaty">726,94</td>
                                 <td class="__a-r" data-label="Saldo">-524,21</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             <tr class="exe"
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=0z4XzpJMg8HBKq4W6im1Bf3OC1elkIJkHvNgvLsQjTGuH3qnmczu-iR-cmfaeydjoIlvGJ7H0Z34_H4YWfu6B4m7_eglghZGP0RVIamc9ds1\')')"
                                 onclick="SHL('/opec/s/h?idd=0z4XzpJMg8HBKq4W6im1Bf3OC1elkIJkHvNgvLsQjTGuH3qnmczu-iR-cmfaeydjoIlvGJ7H0Z34_H4YWfu6B4m7_eglghZGP0RVIamc9ds1')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2025-05</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">726,94</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">859,61</td>
+                                <td data-label="Miesiąc">2025-05</td>
+                                <td class="__a-r" data-label="Obciążenia">726,94</td>
+                                <td class="__a-r" data-label="Wpłaty">859,61</td>
                                 <td class="__a-r" data-label="Saldo">-726,94</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             <tr class="exe"
                                 onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=Mmki1fbsquD3arfAJU6Tm8Z_mZlxd829WOX9DOGWF8tznp-yCB6EBbTMMoPmlK6o9_geMBGGTXaXAYFoApKlHlAxc0hLKeFCWgJeIxga49A1\')')"
                                 onclick="SHL('/opec/s/h?idd=Mmki1fbsquD3arfAJU6Tm8Z_mZlxd829WOX9DOGWF8tznp-yCB6EBbTMMoPmlK6o9_geMBGGTXaXAYFoApKlHlAxc0hLKeFCWgJeIxga49A1')"
                                 role="button" tabindex="0">
-                                <td data-label="MiesiÄ…c">2025-04</td>
-                                <td class="__a-r" data-label="ObciÄ…ĹĽenia">859,61</td>
-                                <td class="__a-r" data-label="WpĹ‚aty">988,50</td>
+                                <td data-label="Miesiąc">2025-04</td>
+                                <td class="__a-r" data-label="Obciążenia">859,61</td>
+                                <td class="__a-r" data-label="Wpłaty">988,50</td>
                                 <td class="__a-r" data-label="Saldo">-859,61</td>
-                                <td data-label="Wynik"><small>Do zapĹ‚aty</small></td>
+                                <td data-label="Wynik"><small>Do zapłaty</small></td>
                             </tr>
                             </tbody>
                             <tfoot></tfoot>
                         </table>
                         <script>InitKeyPressForClass("exe");</script>
-
-
                         <div class="__right sh-bar ">
                             <button class="sh-btn " tabindex="0" role="button"
                                     onclick="SHL('/opec/s/h?idd=Mmki1fbsquD3arfAJU6Tm-CHhZr1lyxL3IVaA5skWZzzoDmcUrWL8tUgWhzNWH37z6aQxTW-DxQ1')">
@@ -479,13 +428,11 @@
                             </button>
                             <button class="sh-btn " tabindex="0" role="button"
                                     onclick="SHL('/opec/s/h?idd=Mmki1fbsquD3arfAJU6Tm8Z_mZlxd829WOX9DOGWF8uVQ8xzD_1sa_BEIeAt_31gDRvkXGC5-qc1')">
-                                PeĹ‚na lista zapisĂłw
+                                Pełna lista zapisów
                             </button>
                         </div>
                     </div>
                 </div>
-
-
             </sh-blok>
             <div class="__justify sh-bar ">
                 <button class="sh-btn " tabindex="0" role="button" onclick="window.print()">
@@ -503,11 +450,8 @@
                 </button>
             </div>
         </div>
-
     </div>
 </content>
-
-
 <footer>
     <div class="center">
         <p>Â© 1990 - 2026 <b>
@@ -517,13 +461,12 @@
                 </sh>&nbsp;<sa>S.A.</sa>
             </softhard>
         </b></p>
-        <p>Licencjobiorca:<b>OKRÄGOWE PRZEDSIÄBIORSTWO ENERGETYKI CIEPLNEJ SpĂłĹ‚ka z o.o.</b></p>
+        <p>Licencjobiorca:<b>OKRĘGOWE PRZEDSIĘBIORSTWO ENERGETYKI CIEPLNEJ Spółka z o.o.</b></p>
         <p class="shh-txt-align-r">
             <span>Wersja 26.01.21.00</span>
         </p>
     </div>
 </footer>
-
 <svg aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden;" version="1.1"
      xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
     <defs>
@@ -547,15 +490,11 @@
         </symbol>
     </defs>
 </svg>
-
-
 <script src="/opec/Content/LayoutParts/sh-css.js" type="text/javascript"></script>
 <script>
     NavigationPanelRefreshAndLoadStart();
     CheckSession();
     setInterval("RefreshSessionStatus()", 1000);
 </script>
-
-
 </body>
 </html>

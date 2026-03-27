@@ -43,7 +43,6 @@
         --toastify-color-progress-error: var(--toastify-color-error);
         --toastify-color-progress-bgo: .2
     }
-
     .Toastify__toast-container {
         z-index: var(--toastify-z-index);
         -webkit-transform: translate3d(0, 0, var(--toastify-z-index));
@@ -54,43 +53,36 @@
         display: flex;
         flex-direction: column
     }
-
     .Toastify__toast-container--top-left {
         top: var(--toastify-toast-top);
         left: var(--toastify-toast-left)
     }
-
     .Toastify__toast-container--top-center {
         top: var(--toastify-toast-top);
         left: 50%;
         transform: translate(-50%);
         align-items: center
     }
-
     .Toastify__toast-container--top-right {
         top: var(--toastify-toast-top);
         right: var(--toastify-toast-right);
         align-items: end
     }
-
     .Toastify__toast-container--bottom-left {
         bottom: var(--toastify-toast-bottom);
         left: var(--toastify-toast-left)
     }
-
     .Toastify__toast-container--bottom-center {
         bottom: var(--toastify-toast-bottom);
         left: 50%;
         transform: translate(-50%);
         align-items: center
     }
-
     .Toastify__toast-container--bottom-right {
         bottom: var(--toastify-toast-bottom);
         right: var(--toastify-toast-right);
         align-items: end
     }
-
     .Toastify__toast {
         --y: 0;
         position: relative;
@@ -110,59 +102,48 @@
         align-items: center;
         word-break: break-word
     }
-
     @media only screen and (max-width: 480px) {
         .Toastify__toast-container {
             width: 100vw;
             left: env(safe-area-inset-left);
             margin: 0
         }
-
         .Toastify__toast-container--top-left, .Toastify__toast-container--top-center, .Toastify__toast-container--top-right {
             top: env(safe-area-inset-top);
             transform: translate(0)
         }
-
         .Toastify__toast-container--bottom-left, .Toastify__toast-container--bottom-center, .Toastify__toast-container--bottom-right {
             bottom: env(safe-area-inset-bottom);
             transform: translate(0)
         }
-
         .Toastify__toast-container--rtl {
             right: env(safe-area-inset-right);
             left: initial
         }
-
         .Toastify__toast {
             --toastify-toast-width: 100%;
             margin-bottom: 0;
             border-radius: 0
         }
     }
-
     .Toastify__toast-container[data-stacked=true] {
         width: var(--toastify-toast-width)
     }
-
     .Toastify__toast--stacked {
         position: absolute;
         width: 100%;
         transform: translate3d(0, var(--y), 0) scale(var(--s));
         transition: transform .3s
     }
-
     .Toastify__toast--stacked[data-collapsed] .Toastify__toast-body, .Toastify__toast--stacked[data-collapsed] .Toastify__close-button {
         transition: opacity .1s
     }
-
     .Toastify__toast--stacked[data-collapsed=false] {
         overflow: visible
     }
-
     .Toastify__toast--stacked[data-collapsed=true]:not(:last-child) > * {
         opacity: 0
     }
-
     .Toastify__toast--stacked:after {
         content: "";
         position: absolute;
@@ -171,23 +152,18 @@
         height: calc(var(--g) * 1px);
         bottom: 100%
     }
-
     .Toastify__toast--stacked[data-pos=top] {
         top: 0
     }
-
     .Toastify__toast--stacked[data-pos=bot] {
         bottom: 0
     }
-
     .Toastify__toast--stacked[data-pos=bot].Toastify__toast--stacked:before {
         transform-origin: top
     }
-
     .Toastify__toast--stacked[data-pos=top].Toastify__toast--stacked:before {
         transform-origin: bottom
     }
-
     .Toastify__toast--stacked:before {
         content: "";
         position: absolute;
@@ -198,90 +174,71 @@
         transform: scaleY(3);
         z-index: -1
     }
-
     .Toastify__toast--rtl {
         direction: rtl
     }
-
     .Toastify__toast--close-on-click {
         cursor: pointer
     }
-
     .Toastify__toast-icon {
         margin-inline-end: 10px;
         width: 22px;
         flex-shrink: 0;
         display: flex
     }
-
     .Toastify--animate {
         animation-fill-mode: both;
         animation-duration: .5s
     }
-
     .Toastify--animate-icon {
         animation-fill-mode: both;
         animation-duration: .3s
     }
-
     .Toastify__toast-theme--dark {
         background: var(--toastify-color-dark);
         color: var(--toastify-text-color-dark)
     }
-
     .Toastify__toast-theme--light, .Toastify__toast-theme--colored.Toastify__toast--default {
         background: var(--toastify-color-light);
         color: var(--toastify-text-color-light)
     }
-
     .Toastify__toast-theme--colored.Toastify__toast--info {
         color: var(--toastify-text-color-info);
         background: var(--toastify-color-info)
     }
-
     .Toastify__toast-theme--colored.Toastify__toast--success {
         color: var(--toastify-text-color-success);
         background: var(--toastify-color-success)
     }
-
     .Toastify__toast-theme--colored.Toastify__toast--warning {
         color: var(--toastify-text-color-warning);
         background: var(--toastify-color-warning)
     }
-
     .Toastify__toast-theme--colored.Toastify__toast--error {
         color: var(--toastify-text-color-error);
         background: var(--toastify-color-error)
     }
-
     .Toastify__progress-bar-theme--light {
         background: var(--toastify-color-progress-light)
     }
-
     .Toastify__progress-bar-theme--dark {
         background: var(--toastify-color-progress-dark)
     }
-
     .Toastify__progress-bar--info {
         background: var(--toastify-color-progress-info)
     }
-
     .Toastify__progress-bar--success {
         background: var(--toastify-color-progress-success)
     }
-
     .Toastify__progress-bar--warning {
         background: var(--toastify-color-progress-warning)
     }
-
     .Toastify__progress-bar--error {
         background: var(--toastify-color-progress-error)
     }
-
     .Toastify__progress-bar-theme--colored.Toastify__progress-bar--info, .Toastify__progress-bar-theme--colored.Toastify__progress-bar--success, .Toastify__progress-bar-theme--colored.Toastify__progress-bar--warning, .Toastify__progress-bar-theme--colored.Toastify__progress-bar--error {
         background: var(--toastify-color-transparent)
     }
-
     .Toastify__close-button {
         color: #fff;
         position: absolute;
@@ -296,27 +253,22 @@
         transition: .3s ease;
         z-index: 1
     }
-
     .Toastify__toast--rtl .Toastify__close-button {
         left: 6px;
         right: unset
     }
-
     .Toastify__close-button--light {
         color: #000;
         opacity: .3
     }
-
     .Toastify__close-button > svg {
         fill: currentColor;
         height: 16px;
         width: 14px
     }
-
     .Toastify__close-button:hover, .Toastify__close-button:focus {
         opacity: 1
     }
-
     @keyframes Toastify__trackProgress {
         0% {
             transform: scaleX(1)
@@ -325,7 +277,6 @@
             transform: scaleX(0)
         }
     }
-
     .Toastify__progress-bar {
         position: absolute;
         bottom: 0;
@@ -336,22 +287,18 @@
         opacity: .7;
         transform-origin: left
     }
-
     .Toastify__progress-bar--animated {
         animation: Toastify__trackProgress linear 1 forwards
     }
-
     .Toastify__progress-bar--controlled {
         transition: transform .2s
     }
-
     .Toastify__progress-bar--rtl {
         right: 0;
         left: initial;
         transform-origin: right;
         border-bottom-left-radius: initial
     }
-
     .Toastify__progress-bar--wrp {
         position: absolute;
         overflow: hidden;
@@ -362,17 +309,14 @@
         border-bottom-left-radius: var(--toastify-toast-bd-radius);
         border-bottom-right-radius: var(--toastify-toast-bd-radius)
     }
-
     .Toastify__progress-bar--wrp[data-hidden=true] {
         opacity: 0
     }
-
     .Toastify__progress-bar--bg {
         opacity: var(--toastify-color-progress-bgo);
         width: 100%;
         height: 100%
     }
-
     .Toastify__spinner {
         width: 20px;
         height: 20px;
@@ -383,7 +327,6 @@
         border-right-color: var(--toastify-spinner-color);
         animation: Toastify__spin .65s linear infinite
     }
-
     @keyframes Toastify__bounceInRight {
         0%, 60%, 75%, 90%, to {
             animation-timing-function: cubic-bezier(.215, .61, .355, 1)
@@ -406,7 +349,6 @@
             transform: none
         }
     }
-
     @keyframes Toastify__bounceOutRight {
         20% {
             opacity: 1;
@@ -417,7 +359,6 @@
             transform: translate3d(2000px, var(--y), 0)
         }
     }
-
     @keyframes Toastify__bounceInLeft {
         0%, 60%, 75%, 90%, to {
             animation-timing-function: cubic-bezier(.215, .61, .355, 1)
@@ -440,7 +381,6 @@
             transform: none
         }
     }
-
     @keyframes Toastify__bounceOutLeft {
         20% {
             opacity: 1;
@@ -451,7 +391,6 @@
             transform: translate3d(-2000px, var(--y), 0)
         }
     }
-
     @keyframes Toastify__bounceInUp {
         0%, 60%, 75%, 90%, to {
             animation-timing-function: cubic-bezier(.215, .61, .355, 1)
@@ -474,7 +413,6 @@
             transform: translateZ(0)
         }
     }
-
     @keyframes Toastify__bounceOutUp {
         20% {
             transform: translate3d(0, calc(var(--y) - 10px), 0)
@@ -488,7 +426,6 @@
             transform: translate3d(0, -2000px, 0)
         }
     }
-
     @keyframes Toastify__bounceInDown {
         0%, 60%, 75%, 90%, to {
             animation-timing-function: cubic-bezier(.215, .61, .355, 1)
@@ -511,7 +448,6 @@
             transform: none
         }
     }
-
     @keyframes Toastify__bounceOutDown {
         20% {
             transform: translate3d(0, calc(var(--y) - 10px), 0)
@@ -525,39 +461,30 @@
             transform: translate3d(0, 2000px, 0)
         }
     }
-
     .Toastify__bounce-enter--top-left, .Toastify__bounce-enter--bottom-left {
         animation-name: Toastify__bounceInLeft
     }
-
     .Toastify__bounce-enter--top-right, .Toastify__bounce-enter--bottom-right {
         animation-name: Toastify__bounceInRight
     }
-
     .Toastify__bounce-enter--top-center {
         animation-name: Toastify__bounceInDown
     }
-
     .Toastify__bounce-enter--bottom-center {
         animation-name: Toastify__bounceInUp
     }
-
     .Toastify__bounce-exit--top-left, .Toastify__bounce-exit--bottom-left {
         animation-name: Toastify__bounceOutLeft
     }
-
     .Toastify__bounce-exit--top-right, .Toastify__bounce-exit--bottom-right {
         animation-name: Toastify__bounceOutRight
     }
-
     .Toastify__bounce-exit--top-center {
         animation-name: Toastify__bounceOutUp
     }
-
     .Toastify__bounce-exit--bottom-center {
         animation-name: Toastify__bounceOutDown
     }
-
     @keyframes Toastify__zoomIn {
         0% {
             opacity: 0;
@@ -567,7 +494,6 @@
             opacity: 1
         }
     }
-
     @keyframes Toastify__zoomOut {
         0% {
             opacity: 1
@@ -580,15 +506,12 @@
             opacity: 0
         }
     }
-
     .Toastify__zoom-enter {
         animation-name: Toastify__zoomIn
     }
-
     .Toastify__zoom-exit {
         animation-name: Toastify__zoomOut
     }
-
     @keyframes Toastify__flipIn {
         0% {
             transform: perspective(400px) rotateX(90deg);
@@ -610,7 +533,6 @@
             transform: perspective(400px)
         }
     }
-
     @keyframes Toastify__flipOut {
         0% {
             transform: translate3d(0, var(--y), 0) perspective(400px)
@@ -624,15 +546,12 @@
             opacity: 0
         }
     }
-
     .Toastify__flip-enter {
         animation-name: Toastify__flipIn
     }
-
     .Toastify__flip-exit {
         animation-name: Toastify__flipOut
     }
-
     @keyframes Toastify__slideInRight {
         0% {
             transform: translate3d(110%, 0, 0);
@@ -642,7 +561,6 @@
             transform: translate3d(0, var(--y), 0)
         }
     }
-
     @keyframes Toastify__slideInLeft {
         0% {
             transform: translate3d(-110%, 0, 0);
@@ -652,7 +570,6 @@
             transform: translate3d(0, var(--y), 0)
         }
     }
-
     @keyframes Toastify__slideInUp {
         0% {
             transform: translate3d(0, 110%, 0);
@@ -662,7 +579,6 @@
             transform: translate3d(0, var(--y), 0)
         }
     }
-
     @keyframes Toastify__slideInDown {
         0% {
             transform: translate3d(0, -110%, 0);
@@ -672,7 +588,6 @@
             transform: translate3d(0, var(--y), 0)
         }
     }
-
     @keyframes Toastify__slideOutRight {
         0% {
             transform: translate3d(0, var(--y), 0)
@@ -682,7 +597,6 @@
             transform: translate3d(110%, var(--y), 0)
         }
     }
-
     @keyframes Toastify__slideOutLeft {
         0% {
             transform: translate3d(0, var(--y), 0)
@@ -692,7 +606,6 @@
             transform: translate3d(-110%, var(--y), 0)
         }
     }
-
     @keyframes Toastify__slideOutDown {
         0% {
             transform: translate3d(0, var(--y), 0)
@@ -702,7 +615,6 @@
             transform: translate3d(0, 500px, 0)
         }
     }
-
     @keyframes Toastify__slideOutUp {
         0% {
             transform: translate3d(0, var(--y), 0)
@@ -712,47 +624,38 @@
             transform: translate3d(0, -500px, 0)
         }
     }
-
     .Toastify__slide-enter--top-left, .Toastify__slide-enter--bottom-left {
         animation-name: Toastify__slideInLeft
     }
-
     .Toastify__slide-enter--top-right, .Toastify__slide-enter--bottom-right {
         animation-name: Toastify__slideInRight
     }
-
     .Toastify__slide-enter--top-center {
         animation-name: Toastify__slideInDown
     }
-
     .Toastify__slide-enter--bottom-center {
         animation-name: Toastify__slideInUp
     }
-
     .Toastify__slide-exit--top-left, .Toastify__slide-exit--bottom-left {
         animation-name: Toastify__slideOutLeft;
         animation-timing-function: ease-in;
         animation-duration: .3s
     }
-
     .Toastify__slide-exit--top-right, .Toastify__slide-exit--bottom-right {
         animation-name: Toastify__slideOutRight;
         animation-timing-function: ease-in;
         animation-duration: .3s
     }
-
     .Toastify__slide-exit--top-center {
         animation-name: Toastify__slideOutUp;
         animation-timing-function: ease-in;
         animation-duration: .3s
     }
-
     .Toastify__slide-exit--bottom-center {
         animation-name: Toastify__slideOutDown;
         animation-timing-function: ease-in;
         animation-duration: .3s
     }
-
     @keyframes Toastify__spin {
         0% {
             transform: rotate(0)
@@ -814,11 +717,9 @@
             BLUR_CLASS: 'body-blur',
             CUSTOM_CONTENT_DIALOG_SELECTOR: "div[aria-labelledby='CybotCookiebotDialogNavAbout']",
         };
-
         // ========================================
         // UTILITY FUNCTIONS
         // ========================================
-
         /**
          * Gets cookie value by name
          * @param {string} name - cookie name
@@ -826,37 +727,29 @@
          */
         function getCookie(name) {
             if (typeof document === "undefined") return null;
-
             const value = `; ${document.cookie}`;
             const parts = value.split(`; ${name}=`);
             return parts.length === 2 ? parts.pop().split(";").shift() : null;
         }
-
         /**
          * Parses CookieConsent data and returns formatted information
          * @returns {Object} {id: string|null, datetime: string|null}
          */
         function parseCookiebotData() {
             const defaultResult = {id: null, datetime: null};
-
             try {
                 const encodedData = getCookie(COOKIEBOT_CONFIG.COOKIE_NAME);
-
                 if (!encodedData) {
                     return defaultResult;
                 }
-
                 // Decode and parse cookie data
                 const decodedData = decodeURIComponent(encodedData);
-
                 // Convert to proper JSON format
                 const jsonString = decodedData
                     .replace(/{|}/g, "") // remove curly braces
                     .replace(/'/g, '"') // replace single quotes with double quotes
                     .replace(/(\w+):/g, '"$1":'); // add quotes around keys
-
                 const props = JSON.parse(`{${jsonString}}`);
-
                 // Format date to Polish timezone
                 if (props?.utc) {
                     const date = new Date(props.utc);
@@ -871,22 +764,18 @@
                     });
                     defaultResult.datetime = formattedDatetime;
                 }
-
                 if (props?.stamp) {
                     defaultResult.id = props.stamp;
                 }
-
                 return defaultResult;
             } catch (error) {
                 console.error("Error parsing Cookiebot data:", error);
                 return defaultResult;
             }
         }
-
         // ========================================
         // COOKIEBOT SCRIPT LOADER
         // ========================================
-
         /**
          * Loads Cookiebot script with delay
          * Delay prevents dialog from showing during Keycloak redirect
@@ -896,44 +785,36 @@
                 try {
                     const head = document.getElementsByTagName("head")[0];
                     const script = document.createElement('script');
-
                     script.id = 'Cookiebot';
                     script.src = COOKIEBOT_CONFIG.SCRIPT_URL;
                     script.setAttribute('data-cbid', COOKIEBOT_CONFIG.CBID);
                     script.type = 'text/javascript';
                     script.async = true;
                     script.defer = true;
-
                     head.appendChild(script);
                 } catch (error) {
                     console.error("Error loading Cookiebot script:", error);
                 }
             }, COOKIEBOT_CONFIG.LOAD_DELAY);
         }
-
         // ========================================
         // COOKIE SETTINGS EVENT HANDLER
         // ========================================
-
         /**
          * Handles clicks on cookie settings links
          */
         function handleCookieSettingsClick(event) {
             const buttonElement = event.target.closest('button');
-
             if (buttonElement?.id === 'cookie-settings') {
                 event.preventDefault();
-
                 if (typeof Cookiebot !== 'undefined') {
                     Cookiebot.renew();
                 }
             }
         }
-
         // ========================================
         // DIALOG BLUR MANAGER
         // ========================================
-
         /**
          * Manages body blur effect during Cookiebot dialog display
          */
@@ -944,12 +825,10 @@
                 this.isDialogOpen = false;
                 this.init();
             }
-
             init() {
                 this.setupBodyObserver();
                 this.checkInitialState();
             }
-
             /**
              * Checks if dialog is visible
              */
@@ -959,27 +838,22 @@
                     dialog.style.display !== 'none' &&
                     dialog.style.opacity !== '0';
             }
-
             /**
              * Toggles blur effect and manages observers
              */
             toggleBlurEffect() {
                 const isVisible = this.isDialogVisible();
-
                 // Skip if dialog state hasn't changed
                 if (isVisible === this.isDialogOpen) {
                     return;
                 }
-
                 this.isDialogOpen = isVisible;
-
                 if (isVisible) {
                     this.handleDialogOpen();
                 } else {
                     this.handleDialogClose();
                 }
             }
-
             /**
              * Handles dialog opening
              */
@@ -988,7 +862,6 @@
                 this.setupDialogObserver();
                 this.addCustomContent();
             }
-
             /**
              * Handles dialog closing
              */
@@ -996,7 +869,6 @@
                 document.body.classList.remove(COOKIEBOT_CONFIG.BLUR_CLASS);
                 this.cleanupDialogObserver();
             }
-
             /**
              * Sets up dialog observer
              */
@@ -1004,22 +876,18 @@
                 if (this.dialogObserver) {
                     return;
                 }
-
                 const dialog = document.getElementById(COOKIEBOT_CONFIG.DIALOG_ID);
                 if (!dialog) {
                     return;
                 }
-
                 this.dialogObserver = new MutationObserver(() => {
                     clearTimeout(this.dialogObserver.timeoutId);
                     this.dialogObserver.timeoutId = setTimeout(() => {
                         this.toggleBlurEffect();
                     }, COOKIEBOT_CONFIG.DEBOUNCE_DELAY);
                 });
-
                 this.dialogObserver.observe(dialog, {attributes: true});
             }
-
             /**
              * Sets up body observer
              */
@@ -1030,22 +898,17 @@
                         this.toggleBlurEffect();
                     }, COOKIEBOT_CONFIG.DEBOUNCE_DELAY);
                 });
-
                 this.bodyObserver.observe(document.body, {childList: true, subtree: false});
             }
-
             /**
              * Adds custom content to dialog
              */
             addCustomContent() {
                 const dialogDiv = document.querySelector(COOKIEBOT_CONFIG.CUSTOM_CONTENT_DIALOG_SELECTOR);
-
                 if (!dialogDiv) {
                     return;
                 }
-
                 const cookiebotData = parseCookiebotData();
-
                 // Add consent ID
                 if (cookiebotData?.id && !dialogDiv.querySelector('#cookiebot-custom-content-id')) {
                     const idDiv = document.createElement('div');
@@ -1055,7 +918,6 @@
                     idDiv.innerHTML = "<span class='font-bold'>ID zgody: </span>" + cookiebotData.id;
                     dialogDiv.appendChild(idDiv);
                 }
-
                 // Add consent date
                 if (cookiebotData?.datetime && !dialogDiv.querySelector('#cookiebot-custom-content-datetime')) {
                     const datetimeDiv = document.createElement('div');
@@ -1064,7 +926,6 @@
                     dialogDiv.appendChild(datetimeDiv);
                 }
             }
-
             /**
              * Cleans up dialog observer
              */
@@ -1074,7 +935,6 @@
                     this.dialogObserver = null;
                 }
             }
-
             /**
              * Checks initial dialog state
              */
@@ -1082,20 +942,15 @@
                 this.toggleBlurEffect();
             }
         }
-
         // ========================================
         // INITIALIZATION
         // ========================================
-
         const isAdmin = Boolean(false);
-
         if (!isAdmin) {
             // Load Cookiebot script
             loadCookiebotScript();
-
             // Add event listener for cookie settings
             document.addEventListener('click', handleCookieSettingsClick);
-
             // Initialize dialog management after DOM loads
             document.addEventListener('DOMContentLoaded', () => {
                 new CookiebotDialogManager();
@@ -1131,7 +986,6 @@
         display: block;
         display: initial;
     }
-
     .cookieconsent-optout-preferences, .cookieconsent-optout-statistics, .cookieconsent-optout-marketing, .cookieconsent-optout {
         display: none;
     }</style>
@@ -1149,7 +1003,6 @@
         --rt-transition-closing-delay: 0.15s;
         --rt-arrow-size: 8px
     }
-
     .core-styles-module_tooltip__3vRRp {
         position: absolute;
         top: 0;
@@ -1158,30 +1011,24 @@
         opacity: 0;
         will-change: opacity
     }
-
     .core-styles-module_fixed__pcSol {
         position: fixed
     }
-
     .core-styles-module_arrow__cvMwQ {
         position: absolute;
         background: inherit;
         z-index: -1
     }
-
     .core-styles-module_noArrow__xock6 {
         display: none
     }
-
     .core-styles-module_clickable__ZuTTB {
         pointer-events: auto
     }
-
     .core-styles-module_show__Nt9eE {
         opacity: var(--rt-opacity);
         transition: opacity var(--rt-transition-show-delay) ease-out
     }
-
     .core-styles-module_closing__sGnxF {
         opacity: 0;
         transition: opacity var(--rt-transition-closing-delay) ease-in
@@ -1193,53 +1040,42 @@
             font-size: 90%;
             width: max-content
         }
-
         .styles-module_arrow__K0L3T {
             width: var(--rt-arrow-size);
             height: var(--rt-arrow-size)
         }
-
         [class*='react-tooltip__place-top'] > .styles-module_arrow__K0L3T {
             transform: rotate(45deg)
         }
-
         [class*='react-tooltip__place-right'] > .styles-module_arrow__K0L3T {
             transform: rotate(135deg)
         }
-
         [class*='react-tooltip__place-bottom'] > .styles-module_arrow__K0L3T {
             transform: rotate(225deg)
         }
-
         [class*='react-tooltip__place-left'] > .styles-module_arrow__K0L3T {
             transform: rotate(315deg)
         }
-
         .styles-module_dark__xNqje {
             background: var(--rt-color-dark);
             color: var(--rt-color-white)
         }
-
         .styles-module_light__Z6W-X {
             background-color: var(--rt-color-white);
             color: var(--rt-color-dark)
         }
-
         .styles-module_success__A2AKt {
             background-color: var(--rt-color-success);
             color: var(--rt-color-white)
         }
-
         .styles-module_warning__SCK0X {
             background-color: var(--rt-color-warning);
             color: var(--rt-color-white)
         }
-
         .styles-module_error__JvumD {
             background-color: var(--rt-color-error);
             color: var(--rt-color-white)
         }
-
         .styles-module_info__BWdHW {
             background-color: var(--rt-color-info);
             color: var(--rt-color-white)
@@ -1326,7 +1162,6 @@
                         </div>
                         <div class="page-section__hint line WYSIWYG-container"><p><span>Poniżej zobaczysz konta fakturowe bezpośrednio przypisane do Twojego numeru klienta oraz konta fakturowe innych użytkowników, do których masz dostęp.</span>
                         </p>
-
                             <p>
                                 <span><strong>Numer konta fakturowego</strong> znajdziesz w numerze swojej faktury: <strong>0000000000</strong>/FES/00000.</span>
                             </p>
@@ -1697,14 +1532,12 @@
         a && (a = {cookiebot_consent_sync: !0, consent_status: a}, b.postMessage(a,
             e))
     }
-
     function c() {
         for (var b = document.getElementsByTagName("iframe"), a = 0; a < b.length; a++) try {
             d(b[a].contentWindow)
         } catch (f) {
         }
     }
-
     var e = window.location.origin;
     window.addEventListener("message", function (b) {
         b.origin === e && b.data === "request_cookiebot_consent" && d(b.source)
@@ -1732,7 +1565,6 @@
             console.error("Error processing the received message:", e)
         }
     }
-
     function k(b, a, c) {
         b.addEventListener ? b.addEventListener(a, c, !1) : b.attachEvent ? b.attachEvent("on" + a, function (d) {
             c.call(b, d)
@@ -1740,7 +1572,6 @@
             c.call(b, d)
         }
     }
-
     k(f, "message", h)
 })(window);</script>
 <script type="text/javascript" id="" charset="">(function () {
@@ -1749,7 +1580,6 @@
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -1767,7 +1597,6 @@
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -1806,14 +1635,12 @@
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -1869,7 +1696,6 @@ observer.observe(document.body, config);</script>
             }
         }), a.setAttribute("data-listener", "true"))
     }
-
     var h = new MutationObserver(function (a) {
         a.forEach(function (c) {
             c = ".submenu .navigation-list \x3e li:nth-child(2) a";
@@ -1906,14 +1732,12 @@ observer.observe(document.body, config);</script>
         a && (a = {cookiebot_consent_sync: !0, consent_status: a}, b.postMessage(a,
             e))
     }
-
     function c() {
         for (var b = document.getElementsByTagName("iframe"), a = 0; a < b.length; a++) try {
             d(b[a].contentWindow)
         } catch (f) {
         }
     }
-
     var e = window.location.origin;
     window.addEventListener("message", function (b) {
         b.origin === e && b.data === "request_cookiebot_consent" && d(b.source)
@@ -1932,7 +1756,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -1950,7 +1773,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -1989,14 +1811,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -2049,7 +1869,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -2067,7 +1886,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -2106,14 +1924,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -2165,7 +1981,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -2183,7 +1998,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -2222,14 +2036,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()

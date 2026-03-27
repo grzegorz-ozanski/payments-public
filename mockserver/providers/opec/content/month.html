@@ -3,22 +3,17 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
     <title>Karta obiektu | eBOK</title>
-
     <script src="/opec/Scripts/jquery-3.7.1.min.js" type="text/javascript"></script>
     <script src="/opec/Scripts/jquery.validate.min.js" type="text/javascript"></script>
     <script src="/opec/Scripts/jquery.validate.unobtrusive.min.js" type="text/javascript"></script>
     <script src="/opec/Scripts/jquery.unobtrusive-ajax.min.js" type="text/javascript"></script>
-
     <script src="/opec/Scripts/SoftHard.v1.37.js" type="text/javascript"></script>
     <script src="/opec/Scripts/messages_pl.js" type="text/javascript"></script>
     <script src="/opec/Scripts/jquery.form-4.3.0.min.js" type="text/javascript"></script>
-
-
     <script src="/opec/Content/LayoutParts/flatpickr.min.js" type="text/javascript"></script>
     <script src="/opec/Content/LayoutParts/slimselect.min.js" type="text/javascript"></script>
     <script src="/opec/Content/LayoutParts/dataTables-1.13.6.min.js" type="text/javascript"></script>
     <script src="/opec/Content/LayoutParts/splide-4.1.3.min.js" type="text/javascript"></script>
-
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var ua = window.navigator.userAgent;
@@ -29,46 +24,31 @@
             }
         });
     </script>
-
     <link rel="stylesheet" href="/opec/Content/Main.v1.9.css">
     <link rel="stylesheet" href="/opec/Content/Site.css">
-
     <link rel="stylesheet" href="/opec/Content/LayoutParts/sh.css?v=3">
     <link rel="stylesheet" href="/opec/Content/LayoutParts/ZG.css?v=639091032923239648">
     <link rel="stylesheet" type="text/css" href="/opec/Content/LayoutParts/sh-custom.css">
-
-
     <link rel="icon" href="/opec/content/favicon.ico">
 </head>
-
-
 <body id="app">
-
-
 <header>
     <div class="center">
-
         <span class="sh-menu-ico sh-clickable" role="button" tabindex="0" onclick="shShowSidebar()"
-              title="PokaĹĽ/ukryj pasek boczny">
+              title="Pokaż/ukryj pasek boczny">
             <svg><use xlink:href="#menu"></use></svg>
         </span>
-
         <div class="sh-title">
             <div>eBOK</div>
-
         </div>
-
-
         <span class="sh-toggle shh-hide-below-sm sh-clickable" sh-toggle-for-id="app" sh-toggle-switch="wcag-hc"
-              title="Zmiana kolorĂłw na mniej lub bardziej kontrastowe" tabindex="0">
+              title="Zmiana kolorów na mniej lub bardziej kontrastowe" tabindex="0">
                 <svg><use xlink:href="#contrast"></use></svg>
             </span>
         <span class="sh-toggle shh-hide-below-sm sh-clickable" sh-toggle-for-id="app" sh-toggle-switch="wcag-fs"
               title="Zmiana rozmiaru czcionki" tabindex="0">
                 <svg><use xlink:href="#zoom-in"></use></svg>
             </span>
-
-
         <div class="sh-user-menu" tabindex="0">
             <div>
                 <span class="sh-toggle shh-hide-below-sm sh-clickable"><svg height="24" viewBox="0 0 24 24" width="24"><path
@@ -91,7 +71,6 @@
                 </ul>
             </div>
         </div>
-
         <div class="sh-user-menu" tabindex="0">
             <div>
                 <span class="sh-toggle shh-hide-below-sm sh-clickable"><svg><use xlink:href="#user"></use></svg></span>
@@ -109,7 +88,6 @@
                             <use xlink:href="#logout"></use>
                         </svg>
                         <span>Wyloguj<br><small>GREGGOR</small></span></li>
-
                     <li class="sh-clickable "
                         onclick="SHL('/opec/s/h?idd=mQlg9_L3SndaxaOTU1o8dEk5Rj2ZTRMYpxG7U98Yt3M1')" role="button"
                         onkeydown="KeyHandlerForEnterSpace(event, 'SHL(\'/opec/s/h?idd=mQlg9_L3SndaxaOTU1o8dEk5Rj2ZTRMYpxG7U98Yt3M1\')')"
@@ -118,14 +96,13 @@
                             <path d="M12,12H19C18.47,16.11 15.72,19.78 12,20.92V12H5V6.3L12,3.19M12,1L3,5V11C3,16.55 6.84,21.73 12,23C17.16,21.73 21,16.55 21,11V5L12,1Z"
                                   xmlns="http://www.w3.org/2000/svg"></path>
                         </svg>
-                        <span>Zmiana hasĹ‚a</span></li>
-
+                        <span>Zmiana hasła</span></li>
                     <li class="sh-toggle shh-hide-above-sm sh-clickable" sh-toggle-for-id="app"
                         sh-toggle-switch="wcag-hc" tabindex="0">
                         <svg>
                             <use xlink:href="#contrast"></use>
                         </svg>
-                        Zmiana kolorĂłw na mniej lub bardziej kontrastowe
+                        Zmiana kolorów na mniej lub bardziej kontrastowe
                     </li>
                     <li class="sh-toggle shh-hide-above-sm sh-clickable" sh-toggle-for-id="app"
                         sh-toggle-switch="wcag-fs" tabindex="0">
@@ -134,19 +111,14 @@
                         </svg>
                         Zmiana rozmiaru czcionki
                     </li>
-
                 </ul>
             </div>
         </div>
     </div>
 </header>
-
-
 <content>
     <div class="center">
         <div id="sh-sidebar" class="sh-sidebar show">
-
-
             <nav class="sh-nav" role="navigation">
                 <ul class="level-0">
                     <li>
@@ -164,7 +136,7 @@
                                     <path d="M20,2A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H6L2,22V4C2,2.89 2.9,2 4,2H20M4,4V17.17L5.17,16H20V4H4M6,7H18V9H6V7M6,11H15V13H6V11Z"
                                           xmlns="http://www.w3.org/2000/svg"></path>
                                 </svg>
-                                WiadomoĹ›ci
+                                Wiadomości
                             </li>
                             <li class="sh-nav-item" id="sh-nav-id2" tabindex="-1"
                                 sh-nav-to="/opec/s/h?idd=ccbV3KrAVyEtQxrgalOHgD-IInu9zwEyuwIQYlT4jZntPBOB-DfbMg2"
@@ -173,7 +145,7 @@
                                     <path d="M12,12H19C18.47,16.11 15.72,19.78 12,20.92V12H5V6.3L12,3.19M12,1L3,5V11C3,16.55 6.84,21.73 12,23C17.16,21.73 21,16.55 21,11V5L12,1Z"
                                           xmlns="http://www.w3.org/2000/svg"></path>
                                 </svg>
-                                ZmieĹ„ hasĹ‚o
+                                Zmień hasło
                             </li>
                         </ul>
                     </li>
@@ -202,7 +174,7 @@
                                     <path d="M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z"
                                           xmlns="http://www.w3.org/2000/svg"></path>
                                 </svg>
-                                ZgĹ‚oszenia
+                                Zgłoszenia
                             </li>
                             <li class="sh-nav-item" id="sh-nav-id6" tabindex="-1"
                                 sh-nav-to="/opec/s/h?idd=fCvbSymNQ9Pq7wrb6-RnIdos9LAsFniHTal-84aPE201" sh-nav-target="">
@@ -219,7 +191,7 @@
                                     <path d="M4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M4,6V18H11V6H4M20,18V6H18.76C19,6.54 18.95,7.07 18.95,7.13C18.88,7.8 18.41,8.5 18.24,8.75L15.91,11.3L19.23,11.28L19.24,12.5L14.04,12.47L14,11.47C14,11.47 17.05,8.24 17.2,7.95C17.34,7.67 17.91,6 16.5,6C15.27,6.05 15.41,7.3 15.41,7.3L13.87,7.31C13.87,7.31 13.88,6.65 14.25,6H13V18H15.58L15.57,17.14L16.54,17.13C16.54,17.13 17.45,16.97 17.46,16.08C17.5,15.08 16.65,15.08 16.5,15.08C16.37,15.08 15.43,15.13 15.43,15.95H13.91C13.91,15.95 13.95,13.89 16.5,13.89C19.1,13.89 18.96,15.91 18.96,15.91C18.96,15.91 19,17.16 17.85,17.63L18.37,18H20M8.92,16H7.42V10.2L5.62,10.76V9.53L8.76,8.41H8.92V16Z"
                                           xmlns="http://www.w3.org/2000/svg"></path>
                                 </svg>
-                                Odczyty licznikĂłw
+                                Odczyty liczników
                             </li>
                         </ul>
                     </li>
@@ -230,7 +202,7 @@
                                 <use xlink:href="#none"></use>
                             </svg>
                         </svg>
-                        AktualnoĹ›ci
+                        Aktualności
                     </li>
                     <li class="sh-nav-item" id="sh-nav-id9" tabindex="0"
                         sh-nav-to="/opec/s/h?idd=A7OtoN-TN_AfxLqf0bIuTkDjtYDQHV9i90fByIId2101" sh-nav-target="_blank">
@@ -248,13 +220,10 @@
                                 <use xlink:href="#none"></use>
                             </svg>
                         </svg>
-                        Cennik UsĹ‚ug Dodatkowych
+                        Cennik Usług Dodatkowych
                     </li>
-
                 </ul>
             </nav>
-
-
             <script>
                 sessionStorage['cpSessionRenewalPeriod'] = JSON.stringify(300);
                 sessionStorage['cpSessionTimeOut'] = JSON.stringify(300);
@@ -273,18 +242,10 @@
                 sessionStorage['cpCallbackErrorLink'] = '/opec/Home/CallbackErrorPartial';
                 sessionStorage['cpTitle'] = 'eBOK';
             </script>
-
-
         </div>
-
-
         <div id="_MainContentFocus" tabindex="-1"></div>
-
         <div id="_MainContent" class="sh-main">
-
-
             <sh-blok>
-
                 <div class="sh-box-111 ">
                     <div class="__v1 sh-header sh-card ">
                         <div class="_big">
@@ -292,82 +253,74 @@
                                 <path d="M12,3L2,12H5V20H19V12H22L12,3M12,8.75A2.25,2.25 0 0,1 14.25,11A2.25,2.25 0 0,1 12,13.25A2.25,2.25 0 0,1 9.75,11A2.25,2.25 0 0,1 12,8.75M12,15C13.5,15 16.5,15.75 16.5,17.25V18H7.5V17.25C7.5,15.75 10.5,15 12,15Z"
                                       xmlns="http://www.w3.org/2000/svg"></path>
                             </svg>
-                            <h1>Operacje finansowe w miesiÄ…cu 2026-02</h1></div>
+                            <h1>Operacje finansowe w miesiącu 2026-02</h1></div>
                         <div class="__pod shh-flex-row"><span>Id:</span><span>     12172</span></div>
                         <div class="__pod shh-flex-row"><span>Adres:</span><span
                                 class="shf-w7">GDYNIA, SEZAMOWA   21</span></div>
-                        <div class="__pod shh-flex-row"><span>Kontrahent:</span><span class="shf-w7">OĹ»AĹSKI GRZEGORZ, SZCZEPAĹSKA-OĹ»AĹSKA MAGDALENA</span>
+                        <div class="__pod shh-flex-row"><span>Kontrahent:</span><span class="shf-w7">OŻAŃSKI GRZEGORZ, SZCZEPAŃSKA-OŻAŃSKA MAGDALENA</span>
                         </div>
                     </div>
                 </div>
-
                 <div class="sh-box-111 ">
-                    <div class="sh-card "><h2>Zapisy finansowe w miesiÄ…cu 2026-02</h2>
+                    <div class="sh-card "><h2>Zapisy finansowe w miesiącu 2026-02</h2>
                         <style>table#Da7622d7-e441-4bbf-aacf-c080f1437e08 {
                             border-collapse: collapse;
                             border-spacing: 2px;
                         }
-
                         table#Da7622d7-e441-4bbf-aacf-c080f1437e08.no-footer {
                             border-bottom: none;
                         }
-
                         table#Da7622d7-e441-4bbf-aacf-c080f1437e08 thead th, table#Da7622d7-e441-4bbf-aacf-c080f1437e08 thead td {
                             border-bottom: none;
                         }
-
                         table#Da7622d7-e441-4bbf-aacf-c080f1437e08 thead .sorting, table#Da7622d7-e441-4bbf-aacf-c080f1437e08 thead .sorting_asc, table#Da7622d7-e441-4bbf-aacf-c080f1437e08 thead .sorting_desc, table#Da7622d7-e441-4bbf-aacf-c080f1437e08 thead .sorting_asc_disable, table#Da7622d7-e441-4bbf-aacf-c080f1437e08 thead .sorting_desc_disable {
                             padding: 0.35em;
                             font-weight: 300;
                         }
-
                         table#Da7622d7-e441-4bbf-aacf-c080f1437e08 thead .sorting_asc:after, table#Da7622d7-e441-4bbf-aacf-c080f1437e08 thead .sorting_desc:after {
                             margin-left: 0px;
                             font-size: 0.8em;
                         }
-
                         table#Da7622d7-e441-4bbf-aacf-c080f1437e08 thead .sorting_asc:after {
                             content: "\0025B2";
                         }
-
                         table#Da7622d7-e441-4bbf-aacf-c080f1437e08 thead .sorting_desc:after {
                             content: "\0025BC";
                         }
-
                         sh-blok script {
                             display: none !important;
                         }</style>
-                        <small>Dla zapisĂłw naliczeĹ„ po wskazaniu wiersza zapisu operacji pojawiÄ… siÄ™ dodatkowe
-                            informacje i moĹĽliwoĹ›Ä‡ pobrania dokumentu</small>
+                        <small>Dla zapisów naliczeń po wskazaniu wiersza zapisu operacji pojawią się dodatkowe
+                            informacje i możliwość pobrania dokumentu</small>
                         <table class="sh-table" id="Da7622d7-e441-4bbf-aacf-c080f1437e08">
                             <thead>
                             <tr>
-                                <th sh-hint="WskaĹşnik dodatkowych informacji" style="width:1em;"></th>
-                                <th>Data ksiÄ™gowania</th>
-                                <th sh-hint="Termin wymaganej pĹ‚atnoĹ›ci lub data wpĹ‚aty">Data pĹ‚atnoĹ›ci</th>
+                                <th sh-hint="Wskaźnik dodatkowych informacji" style="width:1em;"></th>
+                                <th>Data księgowania</th>
+                                <th sh-hint="Termin wymaganej płatności lub data wpłaty">Data płatności</th>
                                 <th>Numer faktury<br>Opis</th>
-                                <th>ObciÄ…ĹĽenia</th>
-                                <th>WpĹ‚aty</th>
+                                <th>Obciążenia</th>
+                                <th>Wpłaty</th>
                             </tr>
                             </thead>
                             <tbody>
                             <tr>
                                 <td data-label=" " style="width:1em;"></td>
-                                <td data-label="Data ksiÄ™gowania">2026-02-16</td>
-                                <td data-label="Data pĹ‚atnoĹ›ci">2026-02-16</td>
-                                <td data-label="Numer faktury/Opis">TYT.: CIEPĹO SEZAMOWA 21, 81-591 GDYNIA,|OĹ»AĹSKI
-                                    GRZEGORZ, SZCZEPAĹSKA-OĹ»AĹSKA MAGDALENA
+                                <td data-label="Data księgowania">2026-02-16</td>
+                                <td data-label="Data płatności">2026-02-16</td>
+                                <td data-label="Numer faktury/Opis">TYT.: CIEPŁO SEZAMOWA 21, 81-591 GDYNIA,|OŻAŃSKI
+                                    GRZEGORZ, SZCZEPAŃSKA-OŻAŃSKA MAGDALENA
                                 </td>
-                                <td data-label="ObciÄ…ĹĽenia">0,00</td>
-                                <td data-label="WpĹ‚aty">2342,59</td>
+                                <td data-label="Obciążenia">0,00</td>
+                                <td data-label="Wpłaty">2342,59</td>
                             </tr>
                             <tr>
                                 <td data-label=" " style="width:1em;"></td>
-                                <td data-label="Data ksiÄ™gowania">2026-02-28</td>
-                                <td data-label="Data pĹ‚atnoĹ›ci">2026-03-15</td>
+                                <td data-label="Data księgowania">2026-02-28</td>
+                                <td data-label="Data płatności">2026-03-15</td>
                                 <td data-label="Numer faktury/Opis">FVC/117/00746/02/26<br>SEZAMOWA 21</td>
-                                <td data-label="ObciÄ…ĹĽenia">2224,08</td>
-                                <td data-label="WpĹ‚aty">0,00</td>
+                                <td data-label="Obciążenia">2224,08</td>
+                                <td data-label="Wpłaty">0,00</td>
                             </tr>
                             </tbody>
                             <tfoot></tfoot>
@@ -376,19 +329,16 @@
                     </div>
                 </div>
             </sh-blok>
-
-
             <div class="__right sh-bar ">
                 <button class="sh-btn " tabindex="0" role="button"
                         onclick="SHL('/opec/s/h?idd=Mmki1fbsquD3arfAJU6Tm8Z_mZlxd829WOX9DOGWF8uVQ8xzD_1sa_BEIeAt_31gDRvkXGC5-qc1')">
-                    PeĹ‚na lista zapisĂłw
+                    Pełna lista zapisów
                 </button>
                 <button class="sh-btn " tabindex="0" role="button"
                         onclick="SHL('/opec/s/h?idd=Mmki1fbsquD3arfAJU6Tm7bazcamkcaW6Mdlc-GG4ovfewOkqeeBqtYW4VN6B_760')">
                     Karta obiektu
                 </button>
             </div>
-
             <div class="__justify sh-bar ">
                 <button class="sh-btn " tabindex="0" role="button" onclick="window.print()">
                     <svg height="24" viewBox="0 0 24 24" width="24">
@@ -399,11 +349,8 @@
                 </button>
             </div>
         </div>
-
     </div>
 </content>
-
-
 <footer>
     <div class="center">
         <p>Â© 1990 - 2026 <b>
@@ -413,13 +360,12 @@
                 </sh>&nbsp;<sa>S.A.</sa>
             </softhard>
         </b></p>
-        <p>Licencjobiorca:<b>OKRÄGOWE PRZEDSIÄBIORSTWO ENERGETYKI CIEPLNEJ SpĂłĹ‚ka z o.o.</b></p>
+        <p>Licencjobiorca:<b>OKRĘGOWE PRZEDSIĘBIORSTWO ENERGETYKI CIEPLNEJ Spółka z o.o.</b></p>
         <p class="shh-txt-align-r">
             <span>Wersja 26.01.21.00</span>
         </p>
     </div>
 </footer>
-
 <svg aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden;" version="1.1"
      xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
     <defs>
@@ -443,15 +389,11 @@
         </symbol>
     </defs>
 </svg>
-
-
 <script src="/opec/Content/LayoutParts/sh-css.js" type="text/javascript"></script>
 <script>
     NavigationPanelRefreshAndLoadStart();
     CheckSession();
     setInterval("RefreshSessionStatus()", 1000);
 </script>
-
-
 </body>
 </html>

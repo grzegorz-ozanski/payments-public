@@ -20,11 +20,9 @@
             BLUR_CLASS: 'body-blur',
             CUSTOM_CONTENT_DIALOG_SELECTOR: "div[aria-labelledby='CybotCookiebotDialogNavAbout']",
         };
-
         // ========================================
         // UTILITY FUNCTIONS
         // ========================================
-
         /**
          * Gets cookie value by name
          * @param {string} name - cookie name
@@ -40,24 +38,19 @@
             }
             return null;
         };
-
         /**
          * Parses CookieConsent data and returns formatted information
          * @returns {Object} {id: string|null, datetime: string|null}
          */
         function parseCookiebotData() {
             const defaultResult = {id: null, datetime: null};
-
             try {
                 const encodedData = getCookie(COOKIEBOT_CONFIG.COOKIE_NAME);
-
                 if (!encodedData) {
                     return defaultResult;
                 }
-
                 // Decode and parse cookie data
                 const decodedData = decodeURIComponent(encodedData);
-
                 // Cookiebot stores data in format: {stamp:'value',utc:'value',...}
                 // We need to convert it to proper JSON format
                 let jsonString = decodedData;
@@ -71,9 +64,7 @@
                 jsonString = jsonString.replace(/([a-zA-Z_][a-zA-Z0-9_]*):/g, '"$1":');
                 // Wrap back in curly braces
                 jsonString = '{' + jsonString + '}';
-
                 const props = JSON.parse(jsonString);
-
                 // Format date to Polish timezone
                 if (props && props.utc) {
                     const date = new Date(props.utc);
@@ -88,34 +79,27 @@
                     });
                     defaultResult.datetime = formattedDatetime;
                 }
-
                 if (props && props.stamp) {
                     defaultResult.id = props.stamp;
                 }
-
                 return defaultResult;
             } catch (error) {
                 console.error("Error parsing Cookiebot data:", error);
                 return defaultResult;
             }
         }
-
         // ========================================
         // COOKIE SETTINGS EVENT HANDLER
         // ========================================
-
         /**
          * Handles clicks on cookie settings links
          */
         function handleCookieSettingsClick(event) {
             const linkElement = event.target.closest('a');
-
             if (linkElement && linkElement.href && linkElement.href.includes('#cookie-settings')) {
                 event.preventDefault();
-
                 if (typeof Cookiebot !== 'undefined') {
                     Cookiebot.renew();
-
                     // Remove hash from URL
                     if (window.location.hash === '#cookie-settings') {
                         window.history.replaceState(null, null, window.location.pathname + window.location.search);
@@ -123,11 +107,9 @@
                 }
             }
         }
-
         // ========================================
         // DIALOG BLUR MANAGER
         // ========================================
-
         /**
          * Manages body blur effect during Cookiebot dialog display
          */
@@ -138,12 +120,10 @@
                 this.isDialogOpen = false;
                 this.init();
             }
-
             init() {
                 this.setupBodyObserver();
                 this.checkInitialState();
             }
-
             /**
              * Checks if dialog is visible
              */
@@ -153,27 +133,22 @@
                     dialog.style.display !== 'none' &&
                     dialog.style.opacity !== '0';
             }
-
             /**
              * Toggles blur effect and manages observers
              */
             toggleBlurEffect() {
                 const isVisible = this.isDialogVisible();
-
                 // Skip if dialog state hasn't changed
                 if (isVisible === this.isDialogOpen) {
                     return;
                 }
-
                 this.isDialogOpen = isVisible;
-
                 if (isVisible) {
                     this.handleDialogOpen();
                 } else {
                     this.handleDialogClose();
                 }
             }
-
             /**
              * Handles dialog opening
              */
@@ -182,7 +157,6 @@
                 this.setupDialogObserver();
                 this.addCustomContent();
             }
-
             /**
              * Handles dialog closing
              */
@@ -190,7 +164,6 @@
                 document.body.classList.remove(COOKIEBOT_CONFIG.BLUR_CLASS);
                 this.cleanupDialogObserver();
             }
-
             /**
              * Sets up dialog observer
              */
@@ -198,22 +171,18 @@
                 if (this.dialogObserver) {
                     return;
                 }
-
                 const dialog = document.getElementById(COOKIEBOT_CONFIG.DIALOG_ID);
                 if (!dialog) {
                     return;
                 }
-
                 this.dialogObserver = new MutationObserver(() => {
                     clearTimeout(this.dialogObserver.timeoutId);
                     this.dialogObserver.timeoutId = setTimeout(() => {
                         this.toggleBlurEffect();
                     }, COOKIEBOT_CONFIG.DEBOUNCE_DELAY);
                 });
-
                 this.dialogObserver.observe(dialog, {attributes: true});
             }
-
             /**
              * Sets up body observer
              */
@@ -224,22 +193,17 @@
                         this.toggleBlurEffect();
                     }, COOKIEBOT_CONFIG.DEBOUNCE_DELAY);
                 });
-
                 this.bodyObserver.observe(document.body, {childList: true, subtree: false});
             }
-
             /**
              * Adds custom content to dialog
              */
             addCustomContent() {
                 const dialogDiv = document.querySelector(COOKIEBOT_CONFIG.CUSTOM_CONTENT_DIALOG_SELECTOR);
-
                 if (!dialogDiv) {
                     return;
                 }
-
                 const cookiebotData = parseCookiebotData();
-
                 // Add consent ID
                 if (cookiebotData && cookiebotData.id && !dialogDiv.querySelector('#cookiebot-custom-content-id')) {
                     const idDiv = document.createElement('div');
@@ -249,7 +213,6 @@
                     idDiv.innerHTML = "<span class='font-bold'>ID zgody: </span>" + cookiebotData.id;
                     dialogDiv.appendChild(idDiv);
                 }
-
                 // Add consent date
                 if (cookiebotData && cookiebotData.datetime && !dialogDiv.querySelector('#cookiebot-custom-content-datetime')) {
                     const datetimeDiv = document.createElement('div');
@@ -258,7 +221,6 @@
                     dialogDiv.appendChild(datetimeDiv);
                 }
             }
-
             /**
              * Cleans up dialog observer
              */
@@ -268,7 +230,6 @@
                     this.dialogObserver = null;
                 }
             }
-
             /**
              * Checks initial dialog state
              */
@@ -276,20 +237,16 @@
                 this.toggleBlurEffect();
             }
         }
-
         // ========================================
         // INITIALIZATION
         // ========================================
-
         // Add event listener for cookie settings
         document.addEventListener('click', handleCookieSettingsClick);
-
         // Initialize dialog management after DOM loads
         document.addEventListener('DOMContentLoaded', () => {
             new CookiebotDialogManager();
         });
     </script>
-
     <!-- Google Tag Manager -->
     <script>(function (w, d, s, l, i) {
         w[l] = w[l] || [];
@@ -308,7 +265,6 @@
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="robots" content="noindex, nofollow">
-
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Energa24</title>
     <link rel="icon" href="/auth/resources/3i3uy/login/energa-login/img/favicon.ico">
@@ -328,7 +284,6 @@
         display: block;
         display: initial;
     }
-
     .cookieconsent-optout-preferences, .cookieconsent-optout-statistics, .cookieconsent-optout-marketing, .cookieconsent-optout {
         display: none;
     }</style>
@@ -336,7 +291,6 @@
     <script src="/auth/resources/3i3uy/login/energa-login/js/index.js?v=237474" type="text/javascript"></script>
     <style></style>
 </head>
-
 <body class="" data-cms-url="https://24.energa.pl/energapl" data-api-url="https://24.energa.pl/api/"
       style="opacity: 1;">
 <!-- Google Tag Manager (noscript) -->
@@ -386,7 +340,6 @@
                 </button>
             </h1>
         </header>
-
         <section class="page-section fu-104" xmlns="http://www.w3.org/1999/html">
             <p class="page-section__back-btn-container back-button-placeholder">
                 <button type="submit" class="link-button" id="login-back-button">
@@ -406,8 +359,6 @@
                    data-translate="Login.register">Zarejestruj się</a>
             </p>
             <div class="page-section__buttons-container disabled-form" id="kc-switch-form">
-
-
                 <button class="button block" name="switch" id="kc-switch-button" type="button">
                     <span data-translate="Login.continueWithE24">Zaloguj się kontem Energa24</span>
                 </button>
@@ -424,7 +375,6 @@
                         się więcej</a>
                 </p>
             </div>
-
             <form id="kc-form-login" class="" onsubmit="login.disabled = true; return true;"
                   action="https://24.energa.pl/auth/realms/Energa-Selfcare/login-actions/authenticate?session_code=C7W5oP1wvAQsvvQy6HiEjUdbIJ7rn3CpTDs2PbsHlUA&amp;execution=c982359a-fb85-4ab8-9ed0-71956c1cb7e9&amp;client_id=energa-selfcare&amp;tab_id=LD7Sy7LjerA&amp;client_data=eyJydSI6Imh0dHBzOi8vMjQuZW5lcmdhLnBsL3NzLyIsInJ0IjoiY29kZSIsInJtIjoiZnJhZ21lbnQiLCJzdCI6ImVkNWMwYTg0LTUzZWItNDJhNi1hNjc4LTIxNTEwNWZjMTNmZSJ9"
                   method="post" style="opacity: 0; transform: translateY(20px);">
@@ -439,7 +389,6 @@
                         <span id="error-username" class="input-wrapper__description error absolute hidden"
                               aria-live="polite" data-js-username-error="" data-translate="Login.usernameError">Błędny adres e-mail</span>
                     </div>
-
                     <div class="input-wrapper required">
                         <label for="password" class="input-wrapper__label" data-translate="Login.password">Wpisz
                             hasło</label>
@@ -460,7 +409,6 @@
                                           fill="#4D4D4D"></path>
                                 </svg>
                             </button>
-
                         </div>
                         <span id="error-password" class="input-wrapper__description absolute error hidden"
                               aria-live="polite" data-translate="Login.required" data-js-password-error="">To pole jest obowiązkowe</span>
@@ -477,8 +425,6 @@
                                data-translate="Login.forgetPassword">Nie pamiętasz hasła?</a>
                         </div>
                     </div>
-
-
                 </div>
                 <div class="page-section__buttons-container">
                     <input type="hidden" id="id-hidden-input" name="credentialId">
@@ -487,7 +433,6 @@
                     </button>
                 </div>
             </form>
-
         </section>
         <div class="banner page-container__banner banner--with-footer pb2">
             <div class="tns-outer" id="tns1-ow" style="position: relative;">
@@ -510,20 +455,14 @@
                                         <h2 class="banner__header">Oferta dynamiczna dla firm</h2>
                                         <div class="banner__description">
                                             <p>&nbsp;</p>
-
                                             <p>Połącz ofertę dynamiczną z gwarancją stałej ceny – dla większej kontroli
                                                 nad wydatkami. Poznaj nowoczesne podejście do zarządzania zużyciem
                                                 energii elektrycznej.</p>
-
                                             <p>&nbsp;</p>
-
                                             <p>Od 00:00-17:00 korzystaj z rynkowych cen prądu,&nbsp;17:00 – 24:00
                                                 rozliczaj się na podstawie stałej ceny zawartej w umowie.</p>
-
                                             <p>&nbsp;</p>
-
                                             <p>&nbsp;</p>
-
                                         </div>
                                         <div>
                                             <a aria-label="" class="link-read-more" data-gtm-banner-link=""
@@ -541,7 +480,6 @@
                                     </div>
                                 </div>
                             </div>
-
                             <div class="tns-item tns-slide-active" id="tns1-item0">
                                 <div style="display: block;">
                                     <div class="slide__resp">
@@ -560,15 +498,12 @@
                                                 serwisu poprzez aplikację ORLEN VITAY pozostaje bez zmian – użyj
                                                 dotychczasowego e-maila i hasła.<br>
                                                 &nbsp;</p>
-
                                             <p><a href="https://apps.apple.com/pl/app/orlen-vitay/id987398123?l=pl"
                                                   target="_blank"><span style="color:#e6001f"><strong>Pobierz w App Store</strong></span></a><br>
                                                 <a href="https://play.google.com/store/apps/details?id=pl.orlen.vitay&amp;pli=1"
                                                    target="_blank"><span style="color:#e6001f"><strong>Pobierz w Google Play</strong></span></a>
                                             </p>
-
                                         </div>
-
                                     </div>
                                 </div>
                             </div>
@@ -588,17 +523,13 @@
                                         <h2 class="banner__header">Umowa na prąd przez Internet</h2>
                                         <div class="banner__description">
                                             <p>&nbsp;</p>
-
                                             <p><strong>Czy wiesz, że możesz zawrzeć umowę online w kilku prostych
                                                 krokach, będąc w dowolnym miejscu?</strong></p>
-
                                             <p><br>
                                                 Wypełnij formularz, a my prześlemy umowę na Twój e&nbsp;-&nbsp;mail. Nie
                                                 musisz podpisywać ani odsyłać dokumentów. Zajmie Ci to około 10 minut.
                                             </p>
-
                                             <p>&nbsp;</p>
-
                                         </div>
                                         <div>
                                             <a aria-label="" class="link-read-more" data-gtm-banner-link=""
@@ -630,17 +561,12 @@
                                         <h2 class="banner__header">Z Programem VITAY zyskujesz na każdym kroku</h2>
                                         <div class="banner__description">
                                             <p>&nbsp;</p>
-
                                             <p>&nbsp;</p>
-
                                             <p>Zbieraj punkty VITAY za tankowanie i zakupy na stacji paliw także za
                                                 zakupy u naszych Partnerów.</p>
-
                                             <p><br>
                                                 <strong>Zainstaluj aplikację ORLEN VITAY</strong></p>
-
                                             <p>&nbsp;</p>
-
                                         </div>
                                         <div>
                                             <a aria-label="" class="link-read-more" data-gtm-banner-link=""
@@ -672,20 +598,14 @@
                                         <h2 class="banner__header">Oferta dynamiczna dla firm</h2>
                                         <div class="banner__description">
                                             <p>&nbsp;</p>
-
                                             <p>Połącz ofertę dynamiczną z gwarancją stałej ceny – dla większej kontroli
                                                 nad wydatkami. Poznaj nowoczesne podejście do zarządzania zużyciem
                                                 energii elektrycznej.</p>
-
                                             <p>&nbsp;</p>
-
                                             <p>Od 00:00-17:00 korzystaj z rynkowych cen prądu,&nbsp;17:00 – 24:00
                                                 rozliczaj się na podstawie stałej ceny zawartej w umowie.</p>
-
                                             <p>&nbsp;</p>
-
                                             <p>&nbsp;</p>
-
                                         </div>
                                         <div>
                                             <a aria-label="" class="link-read-more" data-gtm-banner-link=""
@@ -721,15 +641,12 @@
                                                 serwisu poprzez aplikację ORLEN VITAY pozostaje bez zmian – użyj
                                                 dotychczasowego e-maila i hasła.<br>
                                                 &nbsp;</p>
-
                                             <p><a href="https://apps.apple.com/pl/app/orlen-vitay/id987398123?l=pl"
                                                   target="_blank"><span style="color:#e6001f"><strong>Pobierz w App Store</strong></span></a><br>
                                                 <a href="https://play.google.com/store/apps/details?id=pl.orlen.vitay&amp;pli=1"
                                                    target="_blank"><span style="color:#e6001f"><strong>Pobierz w Google Play</strong></span></a>
                                             </p>
-
                                         </div>
-
                                     </div>
                                 </div>
                             </div>
@@ -764,8 +681,6 @@
                 </div>
             </div>
         </div>
-
-
     </div>
     <div role="dialog" aria-modal="true" class="popup__wrapper accessibility-panel hide"
          aria-labeledby="announcement-modal-label">
@@ -975,15 +890,12 @@
                     </svg>
                 </div>
             </button>
-
         </h2>
         <div class="popup__content">
             <span data-translate="LoginErrorModal.content">Wprowadzone dane nie są poprawne. Spróbuj ponownie.</span>
         </div>
     </div>
 </div>
-
-
 <div role="dialog" aria-modal="true" class="popup__wrapper hide" id="blocked-modal"
      aria-labelledby="blocked-modal-title">
     <div class="popup">
@@ -1007,22 +919,18 @@
                     </svg>
                 </div>
             </button>
-
         </h2>
         <div class="popup__content">
             <span data-translate="BlockedErrorModal.content">Skontaktuj się z administratorem.</span>
         </div>
     </div>
 </div>
-
-
 <script type="text/javascript" id="" charset="">(function () {
     function l(f) {
         return window.dataLayer.some(function (g) {
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -1040,7 +948,6 @@
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -1079,14 +986,12 @@
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -1136,7 +1041,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -1154,7 +1058,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -1193,14 +1096,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -1250,7 +1151,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -1268,7 +1168,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -1307,14 +1206,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -1364,7 +1261,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -1382,7 +1278,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -1421,14 +1316,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -1478,7 +1371,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -1496,7 +1388,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -1535,14 +1426,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -1592,7 +1481,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -1610,7 +1498,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -1649,14 +1536,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -1706,7 +1591,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -1724,7 +1608,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -1763,14 +1646,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -1820,7 +1701,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -1838,7 +1718,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -1877,14 +1756,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -1934,7 +1811,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -1952,7 +1828,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -1991,14 +1866,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -2048,7 +1921,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -2066,7 +1938,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -2105,14 +1976,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -2173,7 +2042,6 @@ observer.observe(document.body, config);</script>
             console.error("Error processing the received message:", e)
         }
     }
-
     function k(b, a, c) {
         b.addEventListener ? b.addEventListener(a, c, !1) : b.attachEvent ? b.attachEvent("on" + a, function (d) {
             c.call(b, d)
@@ -2181,7 +2049,6 @@ observer.observe(document.body, config);</script>
             c.call(b, d)
         }
     }
-
     k(f, "message", h)
 })(window);</script>
 <script type="text/javascript" id="" charset="">(function () {
@@ -2190,7 +2057,6 @@ observer.observe(document.body, config);</script>
             return "scroll_depth_tracking" === g.event && g.scroll_depth === f && g.page_location === c
         })
     }
-
     function h() {
         var f = document.location.pathname;
         f !== c && (d = {}, c = f, e = 0, b = !1);
@@ -2208,7 +2074,6 @@ observer.observe(document.body, config);</script>
             }
         }, 2E3))
     }
-
     var n = [25, 50, 75, 95], d = {}, c = document.location.pathname, k, e = 0, m = 4, b = !1;
     "complete" === document.readyState ? window.addEventListener("scroll", h) : window.addEventListener("DOMContentLoaded", function () {
         window.addEventListener("scroll", h)
@@ -2247,14 +2112,12 @@ observer.observe(document.body, config);</script>
             })
         }), a.dataset.tracked = !0)
     }
-
     function c() {
         if (window.location.pathname.endsWith("/documents")) {
             var a = document.querySelectorAll('button[type\x3d"button"]');
             a.forEach(d)
         }
     }
-
     var e = ["Dokumenty do pobrania"], f = new MutationObserver(function (a) {
         a.forEach(function (b) {
             b.addedNodes && b.addedNodes.length > 0 && c()
@@ -2310,7 +2173,6 @@ observer.observe(document.body, config);</script>
             }
         }), a.setAttribute("data-listener", "true"))
     }
-
     var h = new MutationObserver(function (a) {
         a.forEach(function (c) {
             c = ".submenu .navigation-list \x3e li:nth-child(2) a";
@@ -2342,14 +2204,12 @@ observer.observe(document.body, config);</script>
         a && (a = {cookiebot_consent_sync: !0, consent_status: a}, b.postMessage(a,
             e))
     }
-
     function c() {
         for (var b = document.getElementsByTagName("iframe"), a = 0; a < b.length; a++) try {
             d(b[a].contentWindow)
         } catch (f) {
         }
     }
-
     var e = window.location.origin;
     window.addEventListener("message", function (b) {
         b.origin === e && b.data === "request_cookiebot_consent" && d(b.source)
@@ -2379,14 +2239,12 @@ observer.observe(document.body, config);</script>
         a && (a = {cookiebot_consent_sync: !0, consent_status: a}, b.postMessage(a,
             e))
     }
-
     function c() {
         for (var b = document.getElementsByTagName("iframe"), a = 0; a < b.length; a++) try {
             d(b[a].contentWindow)
         } catch (f) {
         }
     }
-
     var e = window.location.origin;
     window.addEventListener("message", function (b) {
         b.origin === e && b.data === "request_cookiebot_consent" && d(b.source)
