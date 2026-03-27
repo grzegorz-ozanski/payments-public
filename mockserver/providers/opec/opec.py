@@ -206,7 +206,7 @@ def _configure_months_table(soup: BeautifulSoup, *, scenario: str) -> None:
 
     if scenario == "no_overdue":
         first_row = rows[0]
-        amount_cell = first_row.select_one('td[data-label="Obciążenia"], td[data-label="ObciÄ…ĹĽenia"]')
+        amount_cell = first_row.select_one('td[data-label="Obciążenia"]')
         if amount_cell is not None:
             amount_cell.string = "0,00"
 
@@ -226,9 +226,9 @@ def _configure_month_details(soup: BeautifulSoup, *, scenario: str) -> None:
         return
 
     charge_row = rows[-1]
-    charge_date = charge_row.select_one('td[data-label="Data płatności"], td[data-label="Data pĹ‚atnoĹ›ci"]')
-    charge_amount = charge_row.select_one('td[data-label="Obciążenia"], td[data-label="ObciÄ…ĹĽenia"]')
-    payment_amount = charge_row.select_one('td[data-label="Wpłaty"], td[data-label="WpĹ‚aty"]')
+    charge_date = charge_row.select_one('td[data-label="Data płatności"]')
+    charge_amount = charge_row.select_one('td[data-label="Obciążenia"]')
+    payment_amount = charge_row.select_one('td[data-label="Wpłaty"]')
 
     if charge_date is not None:
         charge_date.string = "" if scenario == "timeout" else MATCH_DUE_DATE
