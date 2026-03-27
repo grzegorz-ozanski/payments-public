@@ -8,7 +8,6 @@ from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
-from mockserver.providers._html import render_mock_html
 
 BASE_PATH = "/multimedia"
 LOGIN_PATH = f"{BASE_PATH}/"
@@ -165,7 +164,7 @@ def _render_login_page(*, scenario: str) -> str:
         });
         """,
     )
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _stabilize_login_layout(soup: BeautifulSoup) -> None:
@@ -236,7 +235,7 @@ def _render_home_page(*, scenario: str) -> str:
         });
         """,
     )
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _remove_login_panel(soup: BeautifulSoup) -> None:

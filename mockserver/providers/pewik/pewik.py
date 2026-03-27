@@ -10,7 +10,6 @@ from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
-from mockserver.providers._html import render_mock_html
 
 BASE_PATH = "/pewik"
 LOGIN_PATH = f"{BASE_PATH}/login"
@@ -175,7 +174,7 @@ def _render_login_page(*, scenario: str) -> str:
         }
         """,
     )
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _render_home_page(*, scenario: str, location: str, active_tab: str) -> str:
@@ -217,7 +216,7 @@ def _render_home_page(*, scenario: str, location: str, active_tab: str) -> str:
         }
         """,
     )
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _configure_logout_button(soup: BeautifulSoup) -> None:

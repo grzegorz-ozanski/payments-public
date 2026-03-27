@@ -8,7 +8,6 @@ from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
-from mockserver.providers._html import render_mock_html
 
 BASE_PATH = "/vectra"
 LOGIN_PATH = f"{BASE_PATH}/"
@@ -248,7 +247,7 @@ def _render_login_page(*, scenario: str) -> str:
         username?.focus();
         """,
     )
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _render_home_page(*, scenario: str) -> str:
@@ -264,7 +263,7 @@ def _render_home_page(*, scenario: str) -> str:
         dashboard = soup.select_one("div.main-page.dashboard")
         if isinstance(dashboard, Tag):
             dashboard.decompose()
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _render_invoices_page(*, scenario: str) -> str:
@@ -276,7 +275,7 @@ def _render_invoices_page(*, scenario: str) -> str:
     _configure_total(soup, amount=_scenario_total(scenario))
     _configure_invoices_link(soup, scenario=scenario)
     _configure_invoice_table(soup, scenario=scenario)
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _render_two_factor_page() -> str:

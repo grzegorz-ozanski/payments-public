@@ -9,7 +9,6 @@ from bs4.element import NavigableString
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
-from mockserver.providers._html import render_mock_html
 
 BASE_PATH = "/energa"
 LOGIN_PATH = f"{BASE_PATH}/"
@@ -396,7 +395,7 @@ def _render_login_page(*, scenario: str) -> str:
         });
         """,
     )
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _render_accounts_page(*, scenario: str) -> str:
@@ -411,7 +410,7 @@ def _render_accounts_page(*, scenario: str) -> str:
         for label in soup.select("label.radio-button__label"):
             label.decompose()
     _append_helper_script(soup, "document.title = 'Energa mock - accounts';")
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _render_dashboard_page(account: dict[str, str], *, scenario: str) -> str:
@@ -424,7 +423,7 @@ def _render_dashboard_page(account: dict[str, str], *, scenario: str) -> str:
     _configure_navigation(soup, scenario=scenario, location=account["location"], active="dashboard")
     _configure_amount(soup, amount="0,00" if scenario == "no_overdue" else account["amount"])
     _append_helper_script(soup, "document.title = 'Energa mock - dashboard';")
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _render_invoices_page(account: dict[str, str], *, scenario: str) -> str:
@@ -438,4 +437,4 @@ def _render_invoices_page(account: dict[str, str], *, scenario: str) -> str:
     _configure_amount(soup, amount="0,00" if scenario == "no_overdue" else account["amount"])
     _configure_invoices_table(soup, account=account, scenario=scenario)
     _append_helper_script(soup, "document.title = 'Energa mock - invoices';")
-    return render_mock_html(soup)
+    return str(soup)

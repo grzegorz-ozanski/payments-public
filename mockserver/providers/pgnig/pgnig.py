@@ -8,7 +8,6 @@ from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
-from mockserver.providers._html import render_mock_html
 
 BASE_PATH = "/pgnig"
 LOGIN_PATH = f"{BASE_PATH}/"
@@ -151,7 +150,7 @@ def _render_login_page(*, scenario: str) -> str:
         document.querySelector('[name="identificator"]')?.focus();
         """,
     )
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _render_home_page(*, scenario: str, location: str) -> str:
@@ -170,7 +169,7 @@ def _render_home_page(*, scenario: str, location: str) -> str:
         document.title = 'PGNiG mock - home';
         """,
     )
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _render_invoices_page(*, scenario: str, location: str) -> str:
@@ -189,7 +188,7 @@ def _render_invoices_page(*, scenario: str, location: str) -> str:
         document.title = 'PGNiG mock - invoices';
         """,
     )
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _configure_location(soup: BeautifulSoup, *, location: str) -> None:

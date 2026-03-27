@@ -8,7 +8,6 @@ from bs4 import BeautifulSoup
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
-from mockserver.providers._html import render_mock_html
 
 BASE_PATH = "/actum/InetObsKontr"
 ASSET_BASE_PATH = BASE_PATH
@@ -133,7 +132,7 @@ def _render_login_page(*, scenario: str) -> str:
         }
         """,
     )
-    return render_mock_html(soup)
+    return str(soup)
 
 
 def _render_home_page(*, scenario: str) -> str:
@@ -177,4 +176,4 @@ def _render_home_page(*, scenario: str) -> str:
         document.title = 'Actum mock - home';
         """,
     )
-    return render_mock_html(soup)
+    return str(soup)
