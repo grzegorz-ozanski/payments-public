@@ -131,6 +131,24 @@ jobs:
         }
         throw "Mock server did not become ready at $uri."
 
+    - name: Print mock server logs on failure
+      if: failure()
+      shell: pwsh
+      run: |
+        $paths = @(
+          $env:MOCKSERVER_LOG,
+          $env:MOCKSERVER_ERROR_LOG,
+          'log.txt'
+        )
+        foreach ($path in $paths) {
+          if (Test-Path $path) {
+            Write-Host "===== $path ====="
+            Get-Content $path
+          } else {
+            Write-Host "===== $path (not found) ====="
+          }
+        }
+
     - name: Run payments against mock server
       shell: pwsh
       working-directory: ${{ github.workspace }}
