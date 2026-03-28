@@ -108,6 +108,12 @@ jobs:
         }
         "MOCKSERVER_PID=$($process.Id)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
+    - name: Verify payments sees mock server
+      shell: pwsh
+      working-directory: ${{ github.workspace }}
+      run: |
+        uv run --package payments python -c "import os; value = os.getenv('PAYMENTS_MOCK_SERVER'); print(f'PAYMENTS_MOCK_SERVER={value}'); assert value, 'PAYMENTS_MOCK_SERVER is not set'"
+
     - name: Wait for mock server
       shell: pwsh
       run: |
@@ -161,6 +167,7 @@ jobs:
           payments/diff.txt
           payments/mockserver.err.log
           payments/mockserver.log
+          log.txt
           payments/reference.txt
           payments/script_output.json
           payments/script_output.txt
