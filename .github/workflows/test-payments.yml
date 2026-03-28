@@ -122,7 +122,9 @@ jobs:
           }
           throw 'Mockserver process exited immediately after start.'
         }
-        Get-NetTCPConnection -LocalPort 5000 -ErrorAction SilentlyContinue | Format-Table -AutoSize | Out-String | Write-Host
+        if ($IsWindows) {
+          Get-NetTCPConnection -LocalPort 5000 -ErrorAction SilentlyContinue | Format-Table -AutoSize | Out-String | Write-Host
+        }
         "MOCKSERVER_PID=$($process.Id)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
     - name: Verify payments sees mock server
@@ -134,19 +136,43 @@ jobs:
     - name: Wait for mock server
       shell: pwsh
       run: |
-        $uri = "$env:PAYMENTS_MOCK_SERVER/vectra"
+        $uris = @(
+          "$env:PAYMENTS_MOCK_SERVER/vectra",
+          "$env:PAYMENTS_MOCK_SERVER/vectra/"
+        )
         for ($attempt = 1; $attempt -le 30; $attempt++) {
-          try {
-            $response = Invoke-WebRequest -Uri $uri -TimeoutSec 2
-            if ($response.StatusCode -lt 400) {
-              Write-Host "Mock server is ready after $attempt attempts."
-              exit 0
+          foreach ($uri in $uris) {
+            try {
+              Write-Host "Attempt $attempt: GET $uri"
+              $response = Invoke-WebRequest -Uri $uri -TimeoutSec 2 -MaximumRedirection 5
+              $finalUri = if ($response.BaseResponse.ResponseUri) { $response.BaseResponse.ResponseUri.AbsoluteUri } else { $uri }
+              Write-Host "StatusCode=$($response.StatusCode) FinalUri=$finalUri"
+              if ($response.StatusCode -lt 400) {
+                Write-Host "Mock server is ready after $attempt attempts via $uri."
+                exit 0
+              }
+            } catch {
+              Write-Host "Request failed for $uri"
+              Write-Host $_.Exception.Message
+              if ($_.Exception.Response) {
+                try {
+                  $statusCode = [int]$_.Exception.Response.StatusCode
+                  Write-Host "ResponseStatusCode=$statusCode"
+                } catch {
+                }
+                try {
+                  $responseUri = $_.Exception.Response.ResponseUri
+                  if ($responseUri) {
+                    Write-Host "ResponseUri=$responseUri"
+                  }
+                } catch {
+                }
+              }
             }
-          } catch {
-            Start-Sleep -Seconds 1
           }
+          Start-Sleep -Seconds 1
         }
-        throw "Mock server did not become ready at $uri."
+        throw "Mock server did not become ready at $($uris -join ', ')."
 
     - name: Print mock server logs on failure
       if: failure()
