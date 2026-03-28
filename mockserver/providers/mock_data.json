@@ -1,0 +1,60 @@
+{
+  "pgnig": {
+    "location": "Sezamowa",
+    "amount": "23,96",
+    "due_date": "19-03-2026"
+  },
+  "energa": {
+    "location": "Hodowlana",
+    "amount": "348,86",
+    "due_date": "24-03-2026"
+  },
+  "actum": {
+    "location": "Hodowlana",
+    "amount": "1 157,70",
+    "due_date": "20-03-2026"
+  },
+  "multimedia": {
+    "invoices": [
+      {
+        "location": "Hodowlana",
+        "amount": "90,00",
+        "due_date": "31-03-2026"
+      },
+      {
+        "location": "Sezamowa",
+        "amount": "77,00",
+        "due_date": "31-03-2026"
+      }
+    ]
+  },
+  "pewik": {
+    "invoices": [
+      {
+        "location": "Sezamowa",
+        "amount": "28,09",
+        "due_date": "16-01-2026"
+      }
+    ]
+  },
+  "opec": {
+    "location": "Sezamowa",
+    "amount": "2 224,08",
+    "due_date": "15-03-2026"
+  },
+  "nordhome": {
+    "location": "Bryla",
+    "amount": "452,17",
+    "due_date": "10-04-2026"
+  },
+  "vectra": {
+    "location": "Sezamowa",
+    "invoices": [
+      {
+        "location": "Sezamowa",
+        "amount": "9,99",
+        "due_date": "20-03-2026"
+      }
+    ]
+  }
+}

@@ -4,12 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
+from mockserver.providers.common import MockPageParams, provider_params_from_request
 
 BASE_PATH = "/nordhome/content/InetObsKontr"
+LOGIN_PATH = f"{BASE_PATH}/login"
+HOME_PATH = f"{BASE_PATH}/home"
 ASSET_BASE_PATH = "/nordhome/iok"
 CONTENT_DIR = Path(__file__).resolve().parents[0] / "content"
 LOGIN_HTML = CONTENT_DIR / "login.html"
@@ -19,6 +22,10 @@ bp = Blueprint("nordhome", __name__)
 
 LOGIN_SOUP = BeautifulSoup(LOGIN_HTML.read_text(encoding="utf-8"), "html.parser")
 PAYMENTS_SOUP = BeautifulSoup(PAYMENTS_HTML.read_text(encoding="utf-8"), "html.parser")
+
+DEFAULT_LOCATION = "Bryla"
+DEFAULT_AMOUNT = "452,17"
+DEFAULT_DUE_DATE = "10.04.2026"
 
 
 @bp.get("/")
@@ -36,31 +43,51 @@ def nordhome_index() -> Response:
 @bp.get(f"{BASE_PATH}/login")
 def nordhome_login() -> str:
     """Render the login page variant selected by the optional scenario query param."""
-    scenario = request.args.get("scenario", "ok")
-    return _render_login_page(scenario=scenario)
+    params = provider_params_from_request(
+        request,
+        "nordhome",
+        default_location=DEFAULT_LOCATION,
+        default_amount=DEFAULT_AMOUNT,
+        default_due_date=DEFAULT_DUE_DATE,
+    )
+    return _render_login_page(params=params)
 
 
 @bp.post(f"{BASE_PATH}/mock-login")
 def nordhome_mock_login() -> Response:
     """Validate mock credentials and redirect either to the home page or the error state."""
-    scenario = request.args.get("scenario", "ok")
+    params = provider_params_from_request(
+        request,
+        "nordhome",
+        default_location=DEFAULT_LOCATION,
+        default_amount=DEFAULT_AMOUNT,
+        default_due_date=DEFAULT_DUE_DATE,
+    )
     username = request.form.get("nazwaUzytkownika", "")
     password = request.form.get("haslo", "")
 
-    if scenario == "error":
-        return redirect(url_for("nordhome.nordhome_login", scenario="error", _anchor="mainbox"))
+    if params.scenario == "error":
+        error_params = MockPageParams("error", params.location, params.amount, params.due_date)
+        return redirect(f"{error_params.to_url(LOGIN_PATH)}#mainbox")
 
     if not username or not password:
-        return redirect(url_for("nordhome.nordhome_login", scenario="error", _anchor="mainbox"))
+        error_params = MockPageParams("error", params.location, params.amount, params.due_date)
+        return redirect(f"{error_params.to_url(LOGIN_PATH)}#mainbox")
 
-    return redirect(url_for("nordhome.nordhome_home", scenario=scenario))
+    return redirect(params.to_url(HOME_PATH))
 
 
 @bp.get(f"{BASE_PATH}/home")
 def nordhome_home() -> str:
     """Render the post-login home page for the selected mock scenario."""
-    scenario = request.args.get("scenario", "ok")
-    return _render_home_page(scenario=scenario)
+    params = provider_params_from_request(
+        request,
+        "nordhome",
+        default_location=DEFAULT_LOCATION,
+        default_amount=DEFAULT_AMOUNT,
+        default_due_date=DEFAULT_DUE_DATE,
+    )
+    return _render_home_page(params=params)
 
 
 @bp.get(f"{BASE_PATH}/mock-logout")
@@ -97,7 +124,66 @@ def _clone_soup(source: BeautifulSoup) -> BeautifulSoup:
     return BeautifulSoup(str(source), "html.parser")
 
 
-def _render_login_page(*, scenario: str) -> str:
+def _configure_location(soup: BeautifulSoup, *, location: str | None) -> None:
+    """Expose the selected location in the account header on the home page."""
+    if location is None:
+        return
+
+    location_header = soup.select_one("div.nav-account-header")
+    if isinstance(location_header, Tag):
+        location_header.clear()
+        location_header.append(f"Mock location: {location}")
+
+
+def _configure_amount_and_due_date(soup: BeautifulSoup, *, amount: str | None, due_date: str | None) -> None:
+    """Insert or update the IOK selectors expected by the provider."""
+    finance_box = soup.select_one("div.home-finance")
+    if not isinstance(finance_box, Tag):
+        finance_box = soup.select_one("div.home-container")
+    if not isinstance(finance_box, Tag):
+        return
+
+    payment_anchor = finance_box.select_one("a.home-topay")
+    if not isinstance(payment_anchor, Tag):
+        payment_anchor = soup.new_tag("a", attrs={"class": "home-topay wcag bg wait ng-star-inserted", "href": "#"})
+        finance_box.insert(0, payment_anchor)
+
+    header = payment_anchor.select_one(".home-header")
+    if not isinstance(header, Tag):
+        header = soup.new_tag("span", attrs={"class": "home-header ng-star-inserted"})
+        header.string = "Upcoming payments"
+        payment_anchor.append(header)
+
+    amount_tag = payment_anchor.select_one("span.home-amount")
+    if not isinstance(amount_tag, Tag):
+        amount_tag = soup.new_tag("span", attrs={"class": "home-amount"})
+        payment_anchor.append(amount_tag)
+    if amount is not None:
+        amount_tag.clear()
+        amount_tag.append(amount)
+        amount_small = soup.new_tag("small")
+        amount_small.string = "zł"
+        amount_tag.append(" ")
+        amount_tag.append(amount_small)
+
+    due_date_container = payment_anchor.select_one("span.home-info")
+    if not isinstance(due_date_container, Tag):
+        due_date_container = soup.new_tag("span", attrs={"class": "home-info ng-star-inserted"})
+        payment_anchor.append(due_date_container)
+    if due_date is not None:
+        due_date_container.clear()
+        due_date_container.append("Date of payment: ")
+        due_date_span = soup.new_tag("span")
+        due_date_span.string = due_date
+        due_date_container.append(due_date_span)
+
+    no_overdue_header = payment_anchor.select_one("span.home-header.nopayments")
+    if isinstance(no_overdue_header, Tag):
+        no_overdue_header["class"] = "home-header ng-star-inserted"
+        no_overdue_header.string = "Upcoming payments"
+
+
+def _render_login_page(*, params: MockPageParams) -> str:
     """Prepare the captured login page HTML so Selenium can submit the mock form."""
     soup = _clone_soup(LOGIN_SOUP)
     _remove_external_scripts(soup)
@@ -105,7 +191,7 @@ def _render_login_page(*, scenario: str) -> str:
     form = soup.select_one("form.login-form")
     if form is not None:
         form["method"] = "post"
-        form["action"] = f"{BASE_PATH}/mock-login?scenario={scenario}"
+        form["action"] = params.to_url(f"{BASE_PATH}/mock-login")
 
     password_input = soup.select_one('[aria-labelledby="haslo"]')
     if password_input is not None:
@@ -116,7 +202,7 @@ def _render_login_page(*, scenario: str) -> str:
         login_button["type"] = "submit"
 
     msg_boxes = soup.select("div.msg-box.basic.fail.redBg")
-    message = "Invalid credentials" if scenario == "error" else ""
+    message = "Invalid credentials" if params.scenario == "error" else ""
     for index, box in enumerate(msg_boxes):
         box.string = message if index == 0 else ""
 
@@ -133,7 +219,7 @@ def _render_login_page(*, scenario: str) -> str:
     return str(soup)
 
 
-def _render_home_page(*, scenario: str) -> str:
+def _render_home_page(*, params: MockPageParams) -> str:
     """Prepare the captured home page HTML and inject scenario-specific payment states."""
     soup = _clone_soup(PAYMENTS_SOUP)
     _remove_external_scripts(soup)
@@ -143,7 +229,9 @@ def _render_home_page(*, scenario: str) -> str:
         logout_button["type"] = "button"
         logout_button["onclick"] = f"window.location.assign('{BASE_PATH}/mock-logout');"
 
-    if scenario == "no_overdue":
+    _configure_location(soup, location=params.location)
+
+    if params.scenario == "no_overdue":
         amount = soup.select_one("span.home-amount")
         if amount is not None:
             amount.decompose()
@@ -163,10 +251,12 @@ def _render_home_page(*, scenario: str) -> str:
             replacement.string = "No outstanding payments"
             header.replace_with(replacement)
 
-    if scenario == "timeout":
+    elif params.scenario == "timeout":
         amount = soup.select_one("span.home-amount")
         if amount is not None:
             amount.decompose()
+    else:
+        _configure_amount_and_due_date(soup, amount=params.amount, due_date=params.due_date)
 
     _append_helper_script(
         soup,

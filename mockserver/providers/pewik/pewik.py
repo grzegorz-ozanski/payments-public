@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import cast
-from urllib.parse import urlencode
 
 from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
+from mockserver.providers.common import MockPageParams, provider_mock_data
 
 BASE_PATH = "/pewik"
 LOGIN_PATH = f"{BASE_PATH}/login"
@@ -40,46 +40,43 @@ def root() -> Response:
 @bp.get(LOGIN_PATH)
 def pewik_login() -> str:
     """Render the login page variant selected by the optional scenario query param."""
-    scenario = request.args.get("scenario", "ok")
-    return _render_login_page(scenario=scenario)
+    return _render_login_page(params=_params_from_request())
 
 
 @bp.post(f"{BASE_PATH}/mock-login")
 @bp.post("/mock-login")
 def pewik_mock_login() -> Response:
     """Validate mock credentials and redirect either to balances or back to login page."""
-    scenario = request.args.get("scenario", "ok")
+    params = _params_from_request()
     username = request.form.get("username", "")
     password = request.form.get("password", "")
 
-    if scenario == "error" or not username or not password:
-        return redirect(url_for("pewik.pewik_login", scenario="error"))
+    if params.scenario == "error" or not username or not password:
+        error_params = MockPageParams("error", params.location, params.amount, params.due_date)
+        return redirect(error_params.to_url(LOGIN_PATH))
 
-    return redirect(url_for("pewik.pewik_balances", scenario=scenario))
+    return redirect(params.to_url(BALANCES_PATH))
 
 
 @bp.get(FACTURES_PATH)
 def pewik_factures() -> str:
     """Render the post-login page with the invoices tab active."""
-    scenario = request.args.get("scenario", "ok")
-    location = request.args.get("location", DEFAULT_LOCATION)
-    return _render_home_page(scenario=scenario, location=location, active_tab="invoices")
+    params = _params_from_request()
+    return _render_home_page(params=params, active_tab="invoices")
 
 
 @bp.get(BALANCES_PATH)
 def pewik_balances() -> str:
     """Render the post-login page with balances visible for the selected location."""
-    scenario = request.args.get("scenario", "ok")
-    location = request.args.get("location", DEFAULT_LOCATION)
-    return _render_home_page(scenario=scenario, location=location, active_tab="balances")
+    params = _params_from_request()
+    return _render_home_page(params=params, active_tab="balances")
 
 
 @bp.get(MESSAGES_PATH)
 def pewik_messages() -> str:
     """Render the captured landing page shown immediately after login."""
-    scenario = request.args.get("scenario", "ok")
-    location = request.args.get("location", DEFAULT_LOCATION)
-    return _render_home_page(scenario=scenario, location=location, active_tab="messages")
+    params = _params_from_request()
+    return _render_home_page(params=params, active_tab="messages")
 
 
 @bp.get(LOGOUT_PATH)
@@ -135,7 +132,33 @@ def _placeholder_asset_response(asset_path: str) -> Response:
     return Response("", mimetype="application/octet-stream")
 
 
-def _render_login_page(*, scenario: str) -> str:
+def _params_from_request() -> MockPageParams:
+    """Build common mock params for the current PEWiK request."""
+    provider_data = provider_mock_data("pewik")
+    params = MockPageParams.from_request(
+        request,
+        default_location=provider_data.get("location", DEFAULT_LOCATION),
+        default_amount=provider_data.get("amount", DEFAULT_AMOUNT),
+        default_due_date=provider_data.get("due_date", DEFAULT_DUE_DATE),
+    )
+    day, month, year = params.due_date.split('-')
+    params.due_date = f'{year}-{month}-{day}'
+    return params
+
+
+def _get_balances() -> list[tuple[str, str, str]]:
+    """Load configured balances, falling back to the built-in single-row default."""
+    provider_data = provider_mock_data("pewik")
+    configured_invoices = provider_data.get("invoices")
+    if configured_invoices:
+        return [
+            (invoice["location"], invoice["due_date"], invoice["amount"])
+            for invoice in configured_invoices
+        ]
+    return [(DEFAULT_LOCATION, DEFAULT_DUE_DATE, DEFAULT_AMOUNT)]
+
+
+def _render_login_page(*, params: MockPageParams) -> str:
     """Prepare the captured login page HTML so Selenium can submit the mock form."""
     soup = _clone_soup(LOGIN_SOUP)
     _remove_external_scripts(soup)
@@ -143,14 +166,14 @@ def _render_login_page(*, scenario: str) -> str:
     form = soup.select_one("form")
     if form is not None:
         form["method"] = "post"
-        form["action"] = f"{BASE_PATH}/mock-login?scenario={scenario}"
+        form["action"] = params.to_url(f"{BASE_PATH}/mock-login")
 
     error_box = soup.select_one("div.login-info")
     if error_box is not None:
-        error_box.string = "Invalid credentials" if scenario == "error" else ""
+        error_box.string = "Invalid credentials" if params.scenario == "error" else ""
 
     header = soup.select_one("div.card-header")
-    if header is not None and scenario == "error":
+    if header is not None and params.scenario == "error":
         existing = header.select_one("div.error")
         if existing is None:
             error = soup.new_tag("div", attrs={"class": "error"})
@@ -177,16 +200,16 @@ def _render_login_page(*, scenario: str) -> str:
     return str(soup)
 
 
-def _render_home_page(*, scenario: str, location: str, active_tab: str) -> str:
+def _render_home_page(*, params: MockPageParams, active_tab: str) -> str:
     """Prepare the captured post-login page and inject the controls required by the provider."""
     soup = _clone_soup(PAYMENTS_SOUP)
     _remove_external_scripts(soup)
 
     _configure_cookies_panel(soup)
     _configure_logout_button(soup)
-    _configure_tabs(soup, scenario=scenario, location=location, active_tab=active_tab)
-    _configure_location_panel(soup, scenario=scenario, location=location)
-    _configure_balance_table(soup, scenario=scenario)
+    _configure_tabs(soup, params=params, active_tab=active_tab)
+    _configure_location_panel(soup, params=params)
+    _configure_balance_table(soup, params=params)
 
     _append_helper_script(
         soup,
@@ -227,12 +250,12 @@ def _configure_logout_button(soup: BeautifulSoup) -> None:
         logout_button["onclick"] = f"window.location.assign('{LOGOUT_PATH}');"
 
 
-def _configure_tabs(soup: BeautifulSoup, *, scenario: str, location: str, active_tab: str) -> None:
+def _configure_tabs(soup: BeautifulSoup, *, params: MockPageParams, active_tab: str) -> None:
     """Point the invoices and balances tabs to mock routes instead of the real portal."""
     for link in soup.select("a"):
         text = link.get_text(strip=True)
         if text == "Faktury i salda":
-            link["href"] = _route_with_params(FACTURES_PATH, scenario=scenario, location=location)
+            link["href"] = params.to_url(FACTURES_PATH)
             link.attrs.pop("data-toggle", None)
             parent = link.parent
             if parent is not None:
@@ -240,15 +263,18 @@ def _configure_tabs(soup: BeautifulSoup, *, scenario: str, location: str, active
                 if dropdown is not None:
                     dropdown["style"] = "display: block;"
         elif text == "Faktury":
-            link["href"] = _route_with_params(FACTURES_PATH, scenario=scenario, location=location)
+            link["href"] = params.to_url(FACTURES_PATH)
             _set_active_tab(link, active_tab == "invoices")
         elif text == "Salda":
-            link["href"] = _route_with_params(BALANCES_PATH, scenario=scenario, location=location)
+            link["href"] = params.to_url(BALANCES_PATH)
             _set_active_tab(link, active_tab == "balances")
 
 
-def _configure_location_panel(soup: BeautifulSoup, *, scenario: str, location: str) -> None:
-    """Populate the customer selector with one stable mock location visible to Selenium."""
+def _configure_location_panel(soup: BeautifulSoup, *, params: MockPageParams) -> None:
+    """Populate the customer selector with mock locations visible to Selenium."""
+    balances = _get_balances()
+    selected_location = params.location or balances[0][0]
+
     container = soup.select_one("div.select2-container")
     if container is not None:
         classes = [value for value in _class_values(container) if value != "select2-container-disabled"]
@@ -275,7 +301,7 @@ def _configure_location_panel(soup: BeautifulSoup, *, scenario: str, location: s
                 _text_div(soup, "Kod nabywcy:"),
                 _span_div(soup, "281441"),
                 _text_div(soup, "Adres:"),
-                _span_div(soup, location),
+                _span_div(soup, selected_location),
             ]
         )
         chosen.append(wrapper)
@@ -302,21 +328,23 @@ def _configure_location_panel(soup: BeautifulSoup, *, scenario: str, location: s
             "list-style: none; border: 1px solid #bfc7cf; background: #fff;"
         )
         results.clear()
-        item = soup.new_tag("li")
-        link = soup.new_tag(
-            "a",
-            attrs={
-                "class": "select2-result",
-                "href": _route_with_params(BALANCES_PATH, scenario=scenario, location=location),
-                "style": "display: block; padding: 0.5rem 0.75rem;",
-            },
-        )
-        link.string = location
-        item.append(link)
-        results.append(item)
+        for location, due_date, amount in balances:
+            item = soup.new_tag("li")
+            location_params = MockPageParams(params.scenario, location, amount, due_date)
+            link = soup.new_tag(
+                "a",
+                attrs={
+                    "class": "select2-result",
+                    "href": location_params.to_url(BALANCES_PATH),
+                    "style": "display: block; padding: 0.5rem 0.75rem;",
+                },
+            )
+            link.string = location
+            item.append(link)
+            results.append(item)
 
 
-def _configure_balance_table(soup: BeautifulSoup, *, scenario: str) -> None:
+def _configure_balance_table(soup: BeautifulSoup, *, params: MockPageParams) -> None:
     """Insert a minimal balances table matching the selectors used by the provider."""
     container = soup.select_one("div.col-md-9")
     if container is None:
@@ -326,22 +354,24 @@ def _configure_balance_table(soup: BeautifulSoup, *, scenario: str) -> None:
     if existing is not None:
         existing.decompose()
 
-    if scenario == "timeout":
+    if params.scenario == "timeout":
         return
 
     table = soup.new_tag("table", attrs={"id": "saldaWplatyWykaz", "class": "table table-brs"})
     tbody = soup.new_tag("tbody")
     table.append(tbody)
 
-    if scenario == "no_overdue":
+    if params.scenario == "no_overdue":
         row = soup.new_tag("tr")
         cell = soup.new_tag("td")
         cell.string = "Brak sald"
         row.append(cell)
         tbody.append(row)
     else:
+        amount = params.amount or DEFAULT_AMOUNT
+        due_date = params.due_date or DEFAULT_DUE_DATE
         row = soup.new_tag("tr")
-        values = ["", "", "", DEFAULT_DUE_DATE, "", DEFAULT_AMOUNT]
+        values = ["", "", "", due_date, "", amount]
         for value in values:
             cell = soup.new_tag("td")
             cell.string = value
@@ -371,11 +401,6 @@ def _configure_cookies_panel(soup: BeautifulSoup) -> None:
             "display: inline-block; padding: 0.5rem 0.75rem; cursor: pointer; "
             "background: #198754; color: #fff; text-decoration: none; border-radius: 0.25rem;"
         )
-
-
-def _route_with_params(path: str, *, scenario: str, location: str) -> str:
-    """Build a simple local URL preserving scenario and selected location."""
-    return f"{path}?{urlencode({'scenario': scenario, 'location': location})}"
 
 
 def _set_active_tab(link: Tag, is_active: bool) -> None:

@@ -8,6 +8,8 @@ from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
+from mockserver.providers.common import MockPageParams, provider_mock_data
+
 
 BASE_PATH = "/multimedia"
 LOGIN_PATH = f"{BASE_PATH}/"
@@ -19,6 +21,8 @@ DEFAULT_INVOICES = (
     ("90,00", "Hodowlana"),
     ("77,00", "Sezamowa"),
 )
+DEFAULT_LOCATION = DEFAULT_INVOICES[0][1]
+DEFAULT_AMOUNT = DEFAULT_INVOICES[0][0]
 CONTENT_DIR = Path(__file__).resolve().parent / "content"
 LOGIN_HTML = CONTENT_DIR / "login.html"
 HOME_HTML = CONTENT_DIR / "home.html"
@@ -33,26 +37,27 @@ HOME_SOUP = BeautifulSoup(HOME_HTML.read_text(encoding="utf-8"), "html.parser")
 @bp.get(LOGIN_PATH)
 def multimedia_login() -> str:
     """Render the Multimedia login page variant selected by the optional scenario query param."""
-    return _render_login_page(scenario=request.args.get("scenario", "ok"))
+    return _render_login_page(params=_params_from_request())
 
 
 @bp.post(LOGIN_POST_PATH)
 def multimedia_mock_login() -> Response:
     """Validate mock credentials and redirect either to the dashboard or error state."""
-    scenario = request.args.get("scenario", "ok")
+    params = _params_from_request()
     username = request.form.get("Login_SSO$UserName", "")
     password = request.form.get("Login_SSO$Password", "")
 
-    if scenario == "error" or not username or not password:
-        return redirect(url_for("multimedia.multimedia_login", scenario="error"))
+    if params.scenario == "error" or not username or not password:
+        error_params = MockPageParams("error", params.location, params.amount, params.due_date)
+        return redirect(error_params.to_url(LOGIN_PATH))
 
-    return redirect(url_for("multimedia.multimedia_home", scenario=scenario))
+    return redirect(params.to_url(HOME_PATH))
 
 
 @bp.get(HOME_PATH)
 def multimedia_home() -> str:
     """Render the invoice list page used by the provider to collect Multimedia payments."""
-    return _render_home_page(scenario=request.args.get("scenario", "ok"))
+    return _render_home_page(params=_params_from_request())
 
 
 @bp.get(LOGOUT_PATH)
@@ -119,7 +124,32 @@ def _class_values(tag: Tag) -> list[str]:
     return [value for value in class_attr if isinstance(value, str)]
 
 
-def _render_login_page(*, scenario: str) -> str:
+def _params_from_request() -> MockPageParams:
+    """Build common mock params for the login and home screens."""
+    provider_data = provider_mock_data("multimedia")
+    return MockPageParams.from_request(
+        request,
+        default_location=provider_data.get("location", DEFAULT_LOCATION),
+        default_amount=provider_data.get("amount", DEFAULT_AMOUNT),
+        default_due_date=provider_data.get("due_date", DEFAULT_DUE_DATE),
+    )
+
+
+def _get_invoices() -> list[tuple[str, str, str]]:
+    """Load invoice rows from JSON config, falling back to the built-in defaults."""
+    provider_data = provider_mock_data("multimedia")
+    configured_invoices = provider_data.get("invoices")
+    if configured_invoices:
+        return [
+            (invoice["amount"], invoice["location"], invoice["due_date"])
+            for invoice in configured_invoices
+        ]
+
+    due_date = provider_data.get("due_date", DEFAULT_DUE_DATE)
+    return [(amount, location, due_date) for amount, location in DEFAULT_INVOICES]
+
+
+def _render_login_page(*, params: MockPageParams) -> str:
     """Prepare the captured login page HTML so Selenium can submit the mock form."""
     soup = _clone_soup(LOGIN_SOUP)
     _remove_dynamic_content(soup)
@@ -127,7 +157,7 @@ def _render_login_page(*, scenario: str) -> str:
     form = soup.select_one("form#Form1")
     if form is not None:
         form["method"] = "post"
-        form["action"] = f"{LOGIN_POST_PATH}?scenario={scenario}"
+        form["action"] = params.to_url(LOGIN_POST_PATH)
 
     login_button = soup.select_one("#LoginButton")
     if isinstance(login_button, Tag):
@@ -148,7 +178,7 @@ def _render_login_page(*, scenario: str) -> str:
             error_box = soup.new_tag("span", attrs={"class": "logonFailureText error"})
             target.append(error_box)
     if error_box is not None:
-        error_box.string = "Nieprawidlowy login lub haslo" if scenario == "error" else ""
+        error_box.string = "Nieprawidlowy login lub haslo" if params.scenario == "error" else ""
 
     _stabilize_login_layout(soup)
 
@@ -214,7 +244,7 @@ def _stabilize_login_layout(soup: BeautifulSoup) -> None:
         )
 
 
-def _render_home_page(*, scenario: str) -> str:
+def _render_home_page(*, params: MockPageParams) -> str:
     """Prepare the post-login page with either invoices or the all-paid state."""
     soup = _clone_soup(HOME_SOUP)
     _remove_dynamic_content(soup)
@@ -222,7 +252,7 @@ def _render_home_page(*, scenario: str) -> str:
     _remove_login_panel(soup)
     _ensure_layout_container(soup)
     _configure_logout_button(soup)
-    _configure_invoice_section(soup, scenario=scenario)
+    _configure_invoice_section(soup, params=params)
 
     _append_helper_script(
         soup,
@@ -286,7 +316,7 @@ def _configure_logout_button(soup: BeautifulSoup) -> None:
     wrapper.append(logout)
 
 
-def _configure_invoice_section(soup: BeautifulSoup, *, scenario: str) -> None:
+def _configure_invoice_section(soup: BeautifulSoup, *, params: MockPageParams) -> None:
     """Insert invoice widgets matching the selectors used by the provider."""
     wrapper = _ensure_layout_container(soup)
 
@@ -301,7 +331,7 @@ def _configure_invoice_section(soup: BeautifulSoup, *, scenario: str) -> None:
     title.string = "Twoje faktury"
     section.append(title)
 
-    if scenario == "no_overdue":
+    if params.scenario == "no_overdue":
         all_paid = soup.new_tag("div", attrs={"class": "clear"})
         label = soup.new_tag("span", attrs={"class": "-bold"})
         label.string = "Brak nieoplaconych faktur"
@@ -309,11 +339,11 @@ def _configure_invoice_section(soup: BeautifulSoup, *, scenario: str) -> None:
         section.append(all_paid)
         return
 
-    if scenario == "timeout":
+    if params.scenario == "timeout":
         return
 
-    for amount, location in DEFAULT_INVOICES:
-        section.append(_build_invoice(soup, amount=amount, due_date=DEFAULT_DUE_DATE, location=location))
+    for amount, location, due_date in _get_invoices():
+        section.append(_build_invoice(soup, amount=amount, due_date=due_date, location=location))
 
 
 def _build_invoice(soup: BeautifulSoup, *, amount: str, due_date: str, location: str) -> Tag:

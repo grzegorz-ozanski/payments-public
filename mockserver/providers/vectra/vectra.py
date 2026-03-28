@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
+from mockserver.providers.common import MockPageParams, provider_mock_data
 
 BASE_PATH = "/vectra"
 LOGIN_PATH = f"{BASE_PATH}/"
@@ -33,6 +34,7 @@ MULTI_INVOICES = (
     {"number": "FV/03/2026/001", "issued": "10.03.2026", "amount": "4,99 zł", "due_date": "20.03.2026"},
     {"number": "FV/03/2026/002", "issued": "10.03.2026", "amount": "5,00 zł", "due_date": "22.03.2026"},
 )
+DEFAULT_LOCATION = "Sezamowa"
 TOTAL_AMOUNT = "9,99 zł"
 ZERO_AMOUNT = "0,00 zł"
 
@@ -41,33 +43,34 @@ ZERO_AMOUNT = "0,00 zł"
 @bp.get(LOGIN_PATH)
 def vectra_login() -> str:
     """Render the Vectra login page for the selected scenario."""
-    return _render_login_page(scenario=request.args.get("scenario", "ok"))
+    return _render_login_page(params=_params_from_request())
 
 
 @bp.post(LOGIN_POST_PATH)
 def vectra_mock_login() -> Response:
     """Validate mock credentials and redirect to the selected post-login scenario."""
-    scenario = request.args.get("scenario", "ok")
+    params = _params_from_request()
     username = request.form.get("username", "")
     password = request.form.get("password", "")
 
-    if scenario == "error" or not username or not password:
-        return redirect(url_for("vectra.vectra_login", scenario="error"))
-    if scenario == "2fa":
-        return redirect(url_for("vectra.vectra_two_factor", scenario=scenario))
-    return redirect(url_for("vectra.vectra_home", scenario=scenario))
+    if params.scenario == "error" or not username or not password:
+        error_params = MockPageParams("error", params.location, params.amount, params.due_date)
+        return redirect(error_params.to_url(LOGIN_PATH))
+    if params.scenario == "2fa":
+        return redirect(params.to_url(TWO_FACTOR_PATH))
+    return redirect(params.to_url(HOME_PATH))
 
 
 @bp.get(HOME_PATH)
 def vectra_home() -> str:
     """Render the post-login Vectra dashboard."""
-    return _render_home_page(scenario=request.args.get("scenario", "ok"))
+    return _render_home_page(params=_params_from_request())
 
 
 @bp.get(INVOICES_PATH)
 def vectra_invoices() -> str:
     """Render the invoices table used by the provider to sum unpaid bills."""
-    return _render_invoices_page(scenario=request.args.get("scenario", "ok"))
+    return _render_invoices_page(params=_params_from_request())
 
 
 @bp.get(TWO_FACTOR_PATH)
@@ -147,7 +150,56 @@ def _rewrite_asset_paths(soup: BeautifulSoup) -> None:
             tag["href"] = f"{BASE_PATH}{href}"
 
 
-def _render_login_page(*, scenario: str) -> str:
+def _params_from_request() -> MockPageParams:
+    """Build common mock params for the Vectra flow."""
+    provider_data = provider_mock_data("vectra")
+    return MockPageParams.from_request(
+        request,
+        default_location=provider_data.get("location", DEFAULT_LOCATION),
+        default_amount=provider_data.get("amount", TOTAL_AMOUNT),
+        default_due_date=provider_data.get("due_date", DEFAULT_INVOICES[0]["due_date"]),
+    )
+
+
+def _scenario_invoices(params: MockPageParams) -> tuple[dict[str, str], ...]:
+    """Return invoice rows matching the selected scenario or JSON config."""
+    provider_data = provider_mock_data("vectra")
+    configured_invoices = provider_data.get("invoices")
+    if configured_invoices:
+        return tuple(
+            {
+                "number": f"FV/{index + 1:03d}",
+                "issued": invoice["due_date"],
+                "amount": invoice["amount"] if invoice["amount"].endswith("zł") else f"{invoice['amount']} zł",
+                "due_date": invoice["due_date"],
+            }
+            for index, invoice in enumerate(configured_invoices)
+        )
+    if params.scenario == "multi":
+        return MULTI_INVOICES
+    return (
+        {
+            "number": "FV/03/2026/001",
+            "issued": "10.03.2026",
+            "amount": params.amount if (params.amount and params.amount.endswith("zł")) else f"{params.amount or '9,99'} zł",
+            "due_date": params.due_date or DEFAULT_INVOICES[0]["due_date"],
+        },
+    )
+
+
+def _scenario_total(params: MockPageParams) -> str:
+    """Return the dashboard total for the selected mock scenario."""
+    if params.scenario == "no_overdue":
+        return ZERO_AMOUNT
+    if params.amount is not None:
+        return params.amount if params.amount.endswith("zł") else f"{params.amount} zł"
+    invoices = _scenario_invoices(params)
+    if len(invoices) == 1:
+        return invoices[0]["amount"]
+    return TOTAL_AMOUNT
+
+
+def _render_login_page(*, params: MockPageParams) -> str:
     """Prepare the captured two-stage login page for mock use."""
     soup = _clone_soup(LOGIN_SOUP)
     _remove_dynamic_content(soup)
@@ -172,14 +224,14 @@ def _render_login_page(*, scenario: str) -> str:
 
     error_box = soup.select_one(".v-messages__message")
     if isinstance(error_box, Tag):
-        error_box.string = "Nieprawidłowy login lub hasło" if scenario == "error" else ""
+        error_box.string = "Nieprawidłowy login lub hasło" if params.scenario == "error" else ""
 
     if isinstance(username_input, Tag):
         username_wrapper = username_input.find_parent(class_="v-input")
         if isinstance(username_wrapper, Tag):
             form = soup.new_tag(
                 "form",
-                attrs={"id": "vectra-login-form", "method": "post", "action": f"{LOGIN_POST_PATH}?scenario={scenario}"},
+                attrs={"id": "vectra-login-form", "method": "post", "action": params.to_url(LOGIN_POST_PATH)},
             )
             username_wrapper.wrap(form)
             live_form = soup.select_one("#vectra-login-form")
@@ -250,31 +302,33 @@ def _render_login_page(*, scenario: str) -> str:
     return str(soup)
 
 
-def _render_home_page(*, scenario: str) -> str:
+def _render_home_page(*, params: MockPageParams) -> str:
     """Prepare the captured dashboard page with mock payment data."""
     soup = _clone_soup(HOME_SOUP)
     _remove_dynamic_content(soup)
     _rewrite_asset_paths(soup)
     _configure_user_menu(soup)
-    _configure_total(soup, amount=_scenario_total(scenario))
-    _configure_invoices_link(soup, scenario=scenario)
+    _configure_location(soup, location=params.location)
+    _configure_total(soup, amount=_scenario_total(params))
+    _configure_invoices_link(soup, params=params)
     _remove_invoice_table(soup)
-    if scenario == "timeout":
+    if params.scenario == "timeout":
         dashboard = soup.select_one("div.main-page.dashboard")
         if isinstance(dashboard, Tag):
             dashboard.decompose()
     return str(soup)
 
 
-def _render_invoices_page(*, scenario: str) -> str:
+def _render_invoices_page(*, params: MockPageParams) -> str:
     """Prepare the dashboard page with an unpaid-invoices table."""
     soup = _clone_soup(HOME_SOUP)
     _remove_dynamic_content(soup)
     _rewrite_asset_paths(soup)
     _configure_user_menu(soup)
-    _configure_total(soup, amount=_scenario_total(scenario))
-    _configure_invoices_link(soup, scenario=scenario)
-    _configure_invoice_table(soup, scenario=scenario)
+    _configure_location(soup, location=params.location)
+    _configure_total(soup, amount=_scenario_total(params))
+    _configure_invoices_link(soup, params=params)
+    _configure_invoice_table(soup, params=params)
     return str(soup)
 
 
@@ -299,28 +353,23 @@ def _configure_total(soup: BeautifulSoup, *, amount: str) -> None:
         total.string = amount
 
 
-def _scenario_total(scenario: str) -> str:
-    """Return the dashboard total for the selected mock scenario."""
-    if scenario == "no_overdue":
-        return ZERO_AMOUNT
-    return TOTAL_AMOUNT
-
-
-def _scenario_invoices(scenario: str) -> tuple[dict[str, str], ...]:
-    """Return invoice rows matching the selected mock scenario."""
-    if scenario == "multi":
-        return MULTI_INVOICES
-    return DEFAULT_INVOICES
-
-
-def _configure_invoices_link(soup: BeautifulSoup, *, scenario: str) -> None:
+def _configure_invoices_link(soup: BeautifulSoup, *, params: MockPageParams) -> None:
     """Point the invoices CTA at the mock invoices page."""
     for candidate in soup.find_all("a"):
         if not isinstance(candidate, Tag):
             continue
         if "Zobacz faktury" in " ".join(candidate.stripped_strings):
-            candidate["href"] = f"{INVOICES_PATH}?scenario={scenario}"
+            candidate["href"] = params.to_url(INVOICES_PATH)
             break
+
+
+def _configure_location(soup: BeautifulSoup, *, location: str | None) -> None:
+    """Expose the selected location in a stable dashboard field."""
+    if location is None:
+        return
+    target = soup.select_one("div.left-column h1, div.left-column h2, div.left-column p")
+    if isinstance(target, Tag):
+        target["data-mock-location"] = location
 
 
 def _configure_user_menu(soup: BeautifulSoup) -> None:
@@ -381,7 +430,7 @@ def _remove_invoice_table(soup: BeautifulSoup) -> None:
         table.decompose()
 
 
-def _configure_invoice_table(soup: BeautifulSoup, *, scenario: str) -> None:
+def _configure_invoice_table(soup: BeautifulSoup, *, params: MockPageParams) -> None:
     """Insert an invoice table matching the selectors and column order used by the provider."""
     _remove_invoice_table(soup)
 
@@ -389,12 +438,12 @@ def _configure_invoice_table(soup: BeautifulSoup, *, scenario: str) -> None:
     if not isinstance(target, Tag):
         return
 
-    if scenario == "no_overdue":
+    if params.scenario == "no_overdue":
         note = soup.new_tag("div", attrs={"class": "vectra-mock-note"})
         note.string = "Brak faktur do zapłaty"
         target.append(note)
         return
-    if scenario == "timeout":
+    if params.scenario == "timeout":
         return
 
     wrapper = soup.new_tag("div", attrs={"class": "vectra-mock-invoices", "style": "margin-top:1.5rem;"})
@@ -404,7 +453,7 @@ def _configure_invoice_table(soup: BeautifulSoup, *, scenario: str) -> None:
     wrapper.append(table)
     target.append(wrapper)
 
-    for invoice in _scenario_invoices(scenario):
+    for invoice in _scenario_invoices(params):
         row = soup.new_tag("tr")
         cells = (
             invoice["number"],

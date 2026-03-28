@@ -7,6 +7,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
+from mockserver.providers.common import MockPageParams, provider_params_from_request
 
 
 BASE_PATH = "/pgnig"
@@ -15,9 +16,9 @@ LOGIN_POST_PATH = f"{BASE_PATH}/mock-login"
 HOME_PATH = f"{BASE_PATH}/mock-home"
 INVOICES_PATH = f"{BASE_PATH}/faktury"
 LOGOUT_PATH = f"{BASE_PATH}/mock-logout"
-DEFAULT_LOCATION = "Sezamowa 21"
+DEFAULT_LOCATION = "Sezamowa"
 DEFAULT_DUE_DATE = "19-03-2026"
-DEFAULT_AMOUNT = "23,96 z\u0142"
+DEFAULT_AMOUNT = "23,96"
 ALL_PAID_TEXT = "Faktury s\u0105 op\u0142acone"
 PAY_CAPTION = "Zap\u0142a\u0107"
 CONTENT_DIR = Path(__file__).resolve().parent / "content"
@@ -36,38 +37,53 @@ INVOICES_SOUP = BeautifulSoup(INVOICES_HTML.read_text(encoding="utf-8"), "html.p
 @bp.get(LOGIN_PATH)
 def pgnig_login() -> str:
     """Render the PGNiG login page variant selected by the optional scenario query param."""
-    return _render_login_page(scenario=request.args.get("scenario", "ok"))
+    params = provider_params_from_request(request, "pgnig")
+    return _render_login_page(params=params)
 
 
 @bp.post(LOGIN_POST_PATH)
 def pgnig_mock_login() -> Response:
     """Validate mock credentials and redirect either to the dashboard or error state."""
-    scenario = request.args.get("scenario", "ok")
+    params = provider_params_from_request(
+        request,
+        "pgnig",
+        default_location=DEFAULT_LOCATION,
+        default_amount=DEFAULT_AMOUNT,
+        default_due_date=DEFAULT_DUE_DATE,
+    )
     username = request.form.get("identificator", "")
     password = request.form.get("accessPin", "")
 
-    if scenario == "error" or not username or not password:
+    if params.scenario == "error" or not username or not password:
         return redirect(url_for("pgnig.pgnig_login", scenario="error"))
 
-    return redirect(url_for("pgnig.pgnig_home", scenario=scenario))
+    return redirect(params.to_url(HOME_PATH))
 
 
 @bp.get(HOME_PATH)
 def pgnig_home() -> str:
     """Render the dashboard page with address data and the invoices menu entry."""
-    return _render_home_page(
-        scenario=request.args.get("scenario", "ok"),
-        location=request.args.get("location", DEFAULT_LOCATION),
+    params = provider_params_from_request(
+        request,
+        "pgnig",
+        default_location=DEFAULT_LOCATION,
+        default_amount=DEFAULT_AMOUNT,
+        default_due_date=DEFAULT_DUE_DATE,
     )
+    return _render_home_page(params=params)
 
 
 @bp.get(INVOICES_PATH)
 def pgnig_invoices() -> str:
     """Render the invoices list page used by the provider to collect unpaid payments."""
-    return _render_invoices_page(
-        scenario=request.args.get("scenario", "ok"),
-        location=request.args.get("location", DEFAULT_LOCATION),
+    params = provider_params_from_request(
+        request,
+        "pgnig",
+        default_location=DEFAULT_LOCATION,
+        default_amount=DEFAULT_AMOUNT,
+        default_due_date=DEFAULT_DUE_DATE,
     )
+    return _render_invoices_page(params=params)
 
 
 @bp.get(LOGOUT_PATH)
@@ -118,7 +134,7 @@ def _append_helper_script(soup: BeautifulSoup, script_content: str) -> None:
     body.append(tag)
 
 
-def _render_login_page(*, scenario: str) -> str:
+def _render_login_page(*, params: MockPageParams) -> str:
     """Prepare the captured login page HTML so Selenium can submit the mock form."""
     soup = _clone_soup(LOGIN_SOUP)
     _remove_dynamic_content(soup)
@@ -126,7 +142,7 @@ def _render_login_page(*, scenario: str) -> str:
     form = soup.select_one('div[data-testid="login/form"] form')
     if form is not None:
         form["method"] = "post"
-        form["action"] = f"{LOGIN_POST_PATH}?scenario={scenario}"
+        form["action"] = params.to_url(LOGIN_POST_PATH)
 
     reset_button = soup.find("button", string=lambda text: isinstance(text, str) and "Zresetuj" in text)
     if isinstance(reset_button, Tag):
@@ -136,7 +152,7 @@ def _render_login_page(*, scenario: str) -> str:
     if isinstance(back_button, Tag):
         back_button.decompose()
 
-    if scenario == "error":
+    if params.scenario == "error":
         title = soup.select_one("div.login-box h1.title")
         if title is not None:
             error = soup.new_tag("div", attrs={"class": "mock-error"})
@@ -153,14 +169,16 @@ def _render_login_page(*, scenario: str) -> str:
     return str(soup)
 
 
-def _render_home_page(*, scenario: str, location: str) -> str:
+def _render_home_page(*, params: MockPageParams) -> str:
     """Prepare the dashboard page with address details and the local invoices route."""
     soup = _clone_soup(HOME_SOUP)
     _remove_dynamic_content(soup)
 
-    _configure_location(soup, location=location)
-    _configure_invoices_link(soup, scenario=scenario, location=location)
-    _configure_dashboard_status(soup, scenario=scenario)
+    assert params.location is not None
+    assert params.amount is not None
+    _configure_location(soup, location=params.location)
+    _configure_invoices_link(soup, params=params)
+    _configure_dashboard_status(soup, params=params)
     _ensure_logout_button(soup)
 
     _append_helper_script(
@@ -172,14 +190,17 @@ def _render_home_page(*, scenario: str, location: str) -> str:
     return str(soup)
 
 
-def _render_invoices_page(*, scenario: str, location: str) -> str:
+def _render_invoices_page(*, params: MockPageParams) -> str:
     """Prepare the invoices page with one unpaid row or a scenario-specific empty state."""
     soup = _clone_soup(INVOICES_SOUP)
     _remove_dynamic_content(soup)
 
-    _configure_location(soup, location=location)
-    _configure_invoices_link(soup, scenario=scenario, location=location)
-    _configure_invoice_rows(soup, scenario=scenario)
+    assert params.location is not None
+    assert params.amount is not None
+    assert params.due_date is not None
+    _configure_location(soup, location=params.location)
+    _configure_invoices_link(soup, params=params)
+    _configure_invoice_rows(soup, params=params)
     _ensure_logout_button(soup)
 
     _append_helper_script(
@@ -216,14 +237,14 @@ def _configure_location(soup: BeautifulSoup, *, location: str) -> None:
         anchor.append(wrapper)
 
 
-def _configure_invoices_link(soup: BeautifulSoup, *, scenario: str, location: str) -> None:
+def _configure_invoices_link(soup: BeautifulSoup, *, params: MockPageParams) -> None:
     """Point the invoices menu to the local mock route instead of the live portal."""
     for link in soup.select("a.menu-element"):
         if " ".join(link.stripped_strings) == "Faktury":
-            link["href"] = f"{INVOICES_PATH}?scenario={scenario}&location={location}"
+            link["href"] = params.to_url(INVOICES_PATH)
 
 
-def _configure_dashboard_status(soup: BeautifulSoup, *, scenario: str) -> None:
+def _configure_dashboard_status(soup: BeautifulSoup, *, params: MockPageParams) -> None:
     """Adjust the dashboard payment summary for success and no-overdue scenarios."""
     status = soup.select_one("div.last-invoice.blue")
     if not isinstance(status, Tag):
@@ -231,7 +252,7 @@ def _configure_dashboard_status(soup: BeautifulSoup, *, scenario: str) -> None:
 
     strong = status.find("strong")
     strong_tag = strong if isinstance(strong, Tag) else None
-    if scenario == "no_overdue":
+    if params.scenario == "no_overdue":
         if strong_tag is not None:
             strong_tag.string = ALL_PAID_TEXT
         status.clear()
@@ -246,15 +267,17 @@ def _configure_dashboard_status(soup: BeautifulSoup, *, scenario: str) -> None:
     if strong_tag is not None:
         status.append(strong_tag)
     status.append(soup.new_tag("br"))
-    status.append(f"Kwota do zap\u0142aty: {DEFAULT_AMOUNT}")
+    status.append(f"Kwota do zap\u0142aty: {params.amount}")
     status.append(soup.new_tag("br"))
 
 
-def _configure_invoice_rows(soup: BeautifulSoup, *, scenario: str) -> None:
+def _configure_invoice_rows(soup: BeautifulSoup, *, params: MockPageParams) -> None:
     """Keep only the invoice rows relevant for the selected mock scenario."""
     table = soup.select_one('div[data-testid="invoice/list"]')
     if table is None:
         return
+    if params.due_date is None or params.amount is None:
+        raise RuntimeError('PGNiG mock invoice page requires due_date and amount parameters.')
 
     rows = table.select("div.main-row-container")
     for row in rows:
@@ -262,14 +285,14 @@ def _configure_invoice_rows(soup: BeautifulSoup, *, scenario: str) -> None:
         if isinstance(row_parent, Tag):
             row_parent.decompose()
 
-    if scenario == "timeout":
+    if params.scenario == "timeout":
         return
 
-    if scenario == "no_overdue":
-        _append_paid_invoice_row(soup, table, due_date=DEFAULT_DUE_DATE, amount=DEFAULT_AMOUNT)
+    if params.scenario == "no_overdue":
+        _append_paid_invoice_row(soup, table, due_date=params.due_date, amount=params.amount)
         return
 
-    _append_unpaid_invoice_row(soup, table, due_date=DEFAULT_DUE_DATE, amount=DEFAULT_AMOUNT)
+    _append_unpaid_invoice_row(soup, table, due_date=params.due_date, amount=params.amount)
     _append_paid_invoice_row(soup, table, due_date="18-02-2026", amount="27,85 z\u0142")
 
 
@@ -315,7 +338,7 @@ def _build_invoice_wrapper(
 
     amount_col = soup.new_tag("div", attrs={"class": "small-3 large-15 columns"})
     amount_span = soup.new_tag("span")
-    amount_span.string = amount
+    amount_span.string = f'{amount} z\u0142'
     amount_col.append(amount_span)
     container.append(amount_col)
 
