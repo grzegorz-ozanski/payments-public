@@ -97,8 +97,10 @@ jobs:
         $workspaceRoot = Resolve-Path (Join-Path (Get-Location) '..')
         $stdout = Join-Path (Get-Location) $env:MOCKSERVER_LOG
         $stderr = Join-Path (Get-Location) $env:MOCKSERVER_ERROR_LOG
-        $process = Start-Process -FilePath 'uv' `
-          -ArgumentList @('run', '--package', 'payments', 'mockserver') `
+        $uvPath = (Get-Command uv).Source
+        Write-Host "Using uv at $uvPath"
+        $process = Start-Process -FilePath $uvPath `
+          -ArgumentList @('run', '--package', 'payments', 'python', '-m', 'mockserver.app') `
           -WorkingDirectory $workspaceRoot `
           -RedirectStandardOutput $stdout `
           -RedirectStandardError $stderr `
@@ -106,6 +108,21 @@ jobs:
         if (-not $process) {
           throw 'Failed to start mockserver process.'
         }
+        Start-Sleep -Seconds 2
+        Write-Host "Mockserver PID=$($process.Id) HasExited=$($process.HasExited)"
+        if ($process.HasExited) {
+          Write-Host "Mockserver exit code: $($process.ExitCode)"
+          if (Test-Path $stdout) {
+            Write-Host "===== $stdout ====="
+            Get-Content $stdout
+          }
+          if (Test-Path $stderr) {
+            Write-Host "===== $stderr ====="
+            Get-Content $stderr
+          }
+          throw 'Mockserver process exited immediately after start.'
+        }
+        Get-NetTCPConnection -LocalPort 5000 -ErrorAction SilentlyContinue | Format-Table -AutoSize | Out-String | Write-Host
         "MOCKSERVER_PID=$($process.Id)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
     - name: Verify payments sees mock server
