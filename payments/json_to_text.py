@@ -104,7 +104,7 @@ def main() -> int:
 
         for index, item in enumerate(provider_data.get('payments', [])):
             location = item.get('location', '')
-            if args.updated and item.get('status', '') == 'failed':
+            if args.updated and item.get('status', '') == 'failure':
                 updated_item = updated_data.get_provider_location(provider, location)
                 provider_data['payments'][index] = updated_item
                 item = updated_item

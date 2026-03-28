@@ -55,7 +55,7 @@ function Update-ResultJsonStatuses {
     }
 
     foreach ($payment in $providerData.Value.payments) {
-      $payment.status = "failed"
+      $payment.status = "failure"
       $reasonProperty = $payment.PSObject.Properties["reason"]
       if ($reasonProperty) {
         $reasonProperty.Value = "diff changed"

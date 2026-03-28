@@ -286,7 +286,7 @@ jobs:
           $providers = @(
             $json.PSObject.Properties |
             Where-Object {
-              @($_.Value.payments | Where-Object { $_.status -eq 'failed' }).Count -gt 0
+              @($_.Value.payments | Where-Object { $_.status -eq 'failure' }).Count -gt 0
             } |
             ForEach-Object { $_.Name }
           )
