@@ -27,6 +27,7 @@ jobs:
       DIFF_FILE: diff.txt
       MOCKSERVER_LOG: mockserver.log
       MOCKSERVER_ERROR_LOG: mockserver.err.log
+      MOCKSERVER_REQUEST_LOG: ${{ github.workspace }}/log.txt
       PAYMENTS_MOCK_SERVER: http://127.0.0.1:5000
       REFERENCE_CONTENT: reference.txt
       REFERENCE_OUTPUT: .github/data/mock_output.txt
@@ -137,14 +138,13 @@ jobs:
       shell: pwsh
       run: |
         $uris = @(
-          "$env:PAYMENTS_MOCK_SERVER/vectra",
-          "$env:PAYMENTS_MOCK_SERVER/vectra/"
+          "$env:PAYMENTS_MOCK_SERVER/healthz"
         )
         for ($attempt = 1; $attempt -le 30; $attempt++) {
           foreach ($uri in $uris) {
             try {
               Write-Host "Attempt ${attempt}: GET $uri"
-              $response = Invoke-WebRequest -Uri $uri -TimeoutSec 2 -MaximumRedirection 5
+              $response = Invoke-WebRequest -Uri $uri -TimeoutSec 5 -MaximumRedirection 5
               $finalUri = if ($response.BaseResponse.ResponseUri) { $response.BaseResponse.ResponseUri.AbsoluteUri } else { $uri }
               Write-Host "StatusCode=$($response.StatusCode) FinalUri=$finalUri"
               if ($response.StatusCode -lt 400) {
@@ -181,7 +181,7 @@ jobs:
         $paths = @(
           $env:MOCKSERVER_LOG,
           $env:MOCKSERVER_ERROR_LOG,
-          'log.txt'
+          $env:MOCKSERVER_REQUEST_LOG
         )
         foreach ($path in $paths) {
           if (Test-Path $path) {

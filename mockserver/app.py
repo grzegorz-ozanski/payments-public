@@ -1,13 +1,14 @@
 """
     Main mock application
 """
+import os
 from pathlib import Path
 
 from flask import Flask, Response, request
 
 from mockserver.providers import actum_bp, energa_bp, multimedia_bp, nordhome_bp, opec_bp, pgnig_bp, pewik_bp, vectra_bp
 
-LOG_FILE = Path('log.txt')
+LOG_FILE = Path(os.getenv("MOCKSERVER_REQUEST_LOG", "log.txt"))
 
 
 def create_app() -> Flask:
@@ -35,6 +36,11 @@ def create_app() -> Flask:
         if _asset_path.endswith((".css", ".js", ".json", ".map", ".webmanifest")):
             return Response("", mimetype="text/plain")
         return Response("", mimetype="application/octet-stream")
+
+    @flask_app.get("/healthz")
+    def healthz() -> Response:
+        """Return a lightweight readiness response for CI health checks."""
+        return Response("ok", mimetype="text/plain")
 
     flask_app.register_blueprint(actum_bp)
     flask_app.register_blueprint(energa_bp)
