@@ -38,23 +38,29 @@ function Update-ResultJsonStatuses {
     [string[]]$Providers
   )
 
+  Write-Host "Updating JSON results"
   if (-not $Path -or -not (Test-Path $Path)) {
+    Write-Host "JSON results file not found, exiting"
     return
   }
 
   $uniqueProviders = $Providers | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
   if (-not $uniqueProviders) {
+    Write-Host "No unique providers, exiting"
     return
   }
 
   $json = Get-Content $Path -Raw | ConvertFrom-Json
+  Write-Host "Processing providers data"
   foreach ($provider in $uniqueProviders) {
     $providerData = $json.PSObject.Properties[$provider]
     if (-not $providerData) {
+      Write-Host "No data for provider '$provider', skipping"
       continue
     }
 
     foreach ($payment in $providerData.Value.payments) {
+      Write-Host "Setting 'failure' status for provider '$provider'"
       $payment.status = "failure"
       $reasonProperty = $payment.PSObject.Properties["reason"]
       if ($reasonProperty) {
