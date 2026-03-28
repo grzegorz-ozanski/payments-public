@@ -143,7 +143,7 @@ jobs:
         for ($attempt = 1; $attempt -le 30; $attempt++) {
           foreach ($uri in $uris) {
             try {
-              Write-Host "Attempt $attempt: GET $uri"
+              Write-Host "Attempt ${attempt}: GET $uri"
               $response = Invoke-WebRequest -Uri $uri -TimeoutSec 2 -MaximumRedirection 5
               $finalUri = if ($response.BaseResponse.ResponseUri) { $response.BaseResponse.ResponseUri.AbsoluteUri } else { $uri }
               Write-Host "StatusCode=$($response.StatusCode) FinalUri=$finalUri"
