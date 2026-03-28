@@ -81,7 +81,7 @@ def energa_parameters_from_request(
         default_amount=default_amount,
         default_due_date=default_due_date,
     )
-    params.due_date = params.due_date.replace('-', '.')
+    params.due_date = (params.due_date or default_due_date).replace('-', '.')
     return params
 
 @bp.get(BASE_PATH)

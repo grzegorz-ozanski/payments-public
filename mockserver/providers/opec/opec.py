@@ -117,6 +117,7 @@ def _params_from_request() -> MockPageParams:
         default_amount=provider_data.get("amount", DEFAULT_AMOUNT),
         default_due_date=provider_data.get("due_date", MATCH_DUE_DATE),
     )
+    params.due_date = params.due_date or MATCH_DUE_DATE
     day, month, year = params.due_date.split('-')
     params.due_date = f'{year}-{month}-{day}'
     return params
