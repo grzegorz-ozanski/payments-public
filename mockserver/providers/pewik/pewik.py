@@ -256,8 +256,8 @@ def _configure_tabs(soup: BeautifulSoup, *, params: MockPageParams, active_tab: 
     for link in soup.select("a"):
         text = link.get_text(strip=True)
         if text == "Faktury i salda":
-            link["href"] = params.to_url(FACTURES_PATH)
-            link.attrs.pop("data-toggle", None)
+            link["href"] = "#"
+            link["onclick"] = "return false;"
             parent = link.parent
             if parent is not None:
                 dropdown = parent.select_one("ul.dropdown-menu")

@@ -19,6 +19,7 @@ from payments import providers
 from browser import BrowserOptions, setup_logging
 from payments.config import get_providers_list, print_available_provider_names
 from payments.payments import PaymentsManager, Payment
+from payments.providers.provider import ProviderConfig
 
 log = setup_logging(__name__)
 
@@ -166,6 +167,10 @@ def main() -> int:
     # If -l/--headless argument was provided, use it to set headless mode on/off;
     # otherwise, use headed browser when running under the debugger and headless one when otherwise
     headless = args.headless if args.headless is not None else not is_debugger_active()
+    mock_server_url = ProviderConfig.detect_mock_server()
+    persistent_profile = not args.clear_profile_on_exit and not mock_server_url
+    if mock_server_url:
+        log.info('Mock server detected at %s, using non-persistent browser profile', mock_server_url)
 
     def browser_options() -> BrowserOptions:
         """
@@ -175,7 +180,7 @@ def main() -> int:
                               headless,
                               args.trace,
                               args.chrome_path,
-                              not args.clear_profile_on_exit,
+                              persistent_profile,
                               args.persistent_profile_dir,
                               renderer_timeout=30)
 
