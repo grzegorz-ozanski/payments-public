@@ -144,7 +144,7 @@ jobs:
           }
 
           uv run --package payments payments -v -t -o payments/${env:SCRIPT_OUTPUT} -j payments/${env:SCRIPT_JSON} `
-          -p pgnig, energa
+          -p pgnig,energa
         } finally {
           $paths = @($stdout, $stderr, $requestLog)
           foreach ($path in $paths) {
