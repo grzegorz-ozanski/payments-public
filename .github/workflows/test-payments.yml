@@ -158,8 +158,13 @@ jobs:
             throw "Mock server did not become ready at $uri."
           }
 
-          uv run --package payments payments -v -t -o payments/${env:SCRIPT_OUTPUT} -j payments/${env:SCRIPT_JSON} `
-          -p energa
+          Push-Location payments
+          try {
+            uv run --package payments payments -v -t -o ${env:SCRIPT_OUTPUT} -j ${env:SCRIPT_JSON} `
+            -p energa
+          } finally {
+            Pop-Location
+          }
         } finally {
           $paths = @($stdout, $stderr, $requestLog)
           foreach ($path in $paths) {
