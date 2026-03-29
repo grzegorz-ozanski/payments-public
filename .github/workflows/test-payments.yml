@@ -27,7 +27,7 @@ jobs:
       DIFF_FILE: diff.txt
       MOCKSERVER_LOG: mockserver.log
       MOCKSERVER_ERROR_LOG: mockserver.err.log
-      MOCKSERVER_REQUEST_LOG: ${{ github.workspace }}/log.txt
+      MOCKSERVER_REQUEST_LOG: log.txt
       PAYMENTS_MOCK_SERVER: http://127.0.0.1:5000
       REFERENCE_CONTENT: reference.txt
       REFERENCE_OUTPUT: .github/data/mock_output.txt
@@ -92,14 +92,17 @@ jobs:
 
         $envLines | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-    - name: Start mock server
+    - name: Run payments against mock server
       shell: pwsh
+      working-directory: ${{ github.workspace }}
       run: |
         $workspaceRoot = Resolve-Path (Join-Path (Get-Location) '..')
-        $stdout = Join-Path (Get-Location) $env:MOCKSERVER_LOG
-        $stderr = Join-Path (Get-Location) $env:MOCKSERVER_ERROR_LOG
+        $stdout = Join-Path (Get-Location) "payments/${env:MOCKSERVER_LOG}"
+        $stderr = Join-Path (Get-Location) "payments/${env:MOCKSERVER_ERROR_LOG}"
+        $requestLog = Join-Path (Get-Location) "payments/${env:MOCKSERVER_REQUEST_LOG}"
         $uvPath = (Get-Command uv).Source
-        Write-Host "Using uv at $uvPath"
+        $env:MOCKSERVER_REQUEST_LOG = $requestLog
+
         $process = Start-Process -FilePath $uvPath `
           -ArgumentList @('run', '--package', 'payments', 'python', '-m', 'mockserver.app') `
           -WorkingDirectory $workspaceRoot `
@@ -109,70 +112,52 @@ jobs:
         if (-not $process) {
           throw 'Failed to start mockserver process.'
         }
-        Start-Sleep -Seconds 2
-        Write-Host "Mockserver PID=$($process.Id) HasExited=$($process.HasExited)"
-        if ($process.HasExited) {
-          Write-Host "Mockserver exit code: $($process.ExitCode)"
-          if (Test-Path $stdout) {
-            Write-Host "===== $stdout ====="
-            Get-Content $stdout
-          }
-          if (Test-Path $stderr) {
-            Write-Host "===== $stderr ====="
-            Get-Content $stderr
-          }
-          throw 'Mockserver process exited immediately after start.'
-        }
-        if ($IsWindows) {
-          Get-NetTCPConnection -LocalPort 5000 -ErrorAction SilentlyContinue | Format-Table -AutoSize | Out-String | Write-Host
-        }
-        "MOCKSERVER_PID=$($process.Id)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-    - name: Verify payments sees mock server
-      shell: pwsh
-      working-directory: ${{ github.workspace }}
-      run: |
-        uv run --package payments python -c "import os; value = os.getenv('PAYMENTS_MOCK_SERVER'); print(f'PAYMENTS_MOCK_SERVER={value}'); assert value, 'PAYMENTS_MOCK_SERVER is not set'"
+        try {
+          Start-Sleep -Seconds 2
+          Write-Host "Mockserver PID=$($process.Id) HasExited=$($process.HasExited)"
+          if ($process.HasExited) {
+            throw "Mockserver process exited immediately after start with exit code $($process.ExitCode)."
+          }
 
-    - name: Wait for mock server
-      shell: pwsh
-      run: |
-        $uris = @(
-          "$env:PAYMENTS_MOCK_SERVER/healthz"
-        )
-        for ($attempt = 1; $attempt -le 30; $attempt++) {
-          foreach ($uri in $uris) {
+          $uri = "$env:PAYMENTS_MOCK_SERVER/healthz"
+          $ready = $false
+          for ($attempt = 1; $attempt -le 30; $attempt++) {
             try {
               Write-Host "Attempt ${attempt}: GET $uri"
               $response = Invoke-WebRequest -Uri $uri -TimeoutSec 5 -MaximumRedirection 5
               $finalUri = if ($response.BaseResponse.ResponseUri) { $response.BaseResponse.ResponseUri.AbsoluteUri } else { $uri }
               Write-Host "StatusCode=$($response.StatusCode) FinalUri=$finalUri"
               if ($response.StatusCode -lt 400) {
-                Write-Host "Mock server is ready after $attempt attempts via $uri."
-                exit 0
+                $ready = $true
+                break
               }
             } catch {
               Write-Host "Request failed for $uri"
               Write-Host $_.Exception.Message
-              if ($_.Exception.Response) {
-                try {
-                  $statusCode = [int]$_.Exception.Response.StatusCode
-                  Write-Host "ResponseStatusCode=$statusCode"
-                } catch {
-                }
-                try {
-                  $responseUri = $_.Exception.Response.ResponseUri
-                  if ($responseUri) {
-                    Write-Host "ResponseUri=$responseUri"
-                  }
-                } catch {
-                }
-              }
+            }
+            Start-Sleep -Seconds 1
+          }
+
+          if (-not $ready) {
+            throw "Mock server did not become ready at $uri."
+          }
+
+          uv run --package payments payments -v -t -o payments/${env:SCRIPT_OUTPUT} -j payments/${env:SCRIPT_JSON}
+        } finally {
+          $paths = @($stdout, $stderr, $requestLog)
+          foreach ($path in $paths) {
+            if (Test-Path $path) {
+              Write-Host "===== $path ====="
+              Get-Content $path
+            } else {
+              Write-Host "===== $path (not found) ====="
             }
           }
-          Start-Sleep -Seconds 1
+          if ($process -and -not $process.HasExited) {
+            Stop-Process -Id ([int]$process.Id) -Force -ErrorAction SilentlyContinue
+          }
         }
-        throw "Mock server did not become ready at $($uris -join ', ')."
 
     - name: Print mock server logs on failure
       if: failure()
@@ -191,12 +176,6 @@ jobs:
             Write-Host "===== $path (not found) ====="
           }
         }
-
-    - name: Run payments against mock server
-      shell: pwsh
-      working-directory: ${{ github.workspace }}
-      run: |
-        uv run --package payments payments -v -t -o payments/${env:SCRIPT_OUTPUT} -j payments/${env:SCRIPT_JSON}
 
     - name: Compare script output with mock reference
       id: compare
@@ -232,11 +211,3 @@ jobs:
           payments/reference.txt
           payments/script_output.json
           payments/script_output.txt
-
-    - name: Stop mock server
-      if: always()
-      shell: pwsh
-      run: |
-        if ($env:MOCKSERVER_PID) {
-          Stop-Process -Id ([int]$env:MOCKSERVER_PID) -Force -ErrorAction SilentlyContinue
-        }
