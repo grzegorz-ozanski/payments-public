@@ -197,14 +197,34 @@ jobs:
       run: |
         throw "Mock payments output differs from ${env:REFERENCE_OUTPUT}."
 
+    - name: Upload error logs
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: mock-error-logs-${{ runner.os }}
+        if-no-files-found: ignore
+        retention-days: 2
+        path: |
+          payments/error/**
+
+    - name: Upload trace logs
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: mock-trace-logs-${{ runner.os }}
+        if-no-files-found: ignore
+        retention-days: 2
+        path: |
+          payments/trace/**
+
     - name: Upload mock artifacts
-#      if: always()
-      if: false
+      if: always()
+#      if: false
       uses: actions/upload-artifact@v4
       with:
         name: mock-payments-${{ runner.os }}
         if-no-files-found: ignore
-        retention-days: 7
+        retention-days: 2
         path: |
           payments/actual.txt
           payments/diff.txt
