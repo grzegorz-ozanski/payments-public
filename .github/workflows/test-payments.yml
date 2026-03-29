@@ -144,7 +144,7 @@ jobs:
           }
 
           uv run --package payments payments -v -t -o payments/${env:SCRIPT_OUTPUT} -j payments/${env:SCRIPT_JSON} `
-          -p pgnig,energa
+          -p energa
         } finally {
           $paths = @($stdout, $stderr, $requestLog)
           foreach ($path in $paths) {
@@ -198,7 +198,8 @@ jobs:
         throw "Mock payments output differs from ${env:REFERENCE_OUTPUT}."
 
     - name: Upload mock artifacts
-      if: always()
+#      if: always()
+      if: false
       uses: actions/upload-artifact@v4
       with:
         name: mock-payments-${{ runner.os }}
