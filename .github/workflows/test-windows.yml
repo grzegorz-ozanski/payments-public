@@ -9,5 +9,6 @@ on:
 jobs:
   windows:
     uses: ./.github/workflows/test-payments.yml
+    secrets: inherit
     with:
       runner_label: '["windows-latest"]'

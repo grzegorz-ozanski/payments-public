@@ -13,6 +13,19 @@ on:
         required: false
         default: "3.14"
         type: string
+    secrets:
+      TS_OAUTH_CLIENT_ID:
+        required: true
+      TS_OAUTH_SECRET:
+        required: true
+      REPORTS_TS_HOST_IP:
+        required: true
+      REPORTS_TS_PORT:
+        required: true
+      REPORTS_USER:
+        required: true
+      REPORTS_SSH_KEY:
+        required: true
 
 jobs:
   test-payments:
@@ -33,6 +46,7 @@ jobs:
       REFERENCE_OUTPUT: .github/data/mock_output.txt
       SCRIPT_JSON: script_output.json
       SCRIPT_OUTPUT: script_output.txt
+      UPLOAD_SCRIPT: .github/scripts/upload-artifacts-sftp.ps1
 
     defaults:
       run:
@@ -197,40 +211,93 @@ jobs:
       run: |
         throw "Mock payments output differs from ${env:REFERENCE_OUTPUT}."
 
-    - name: Upload error logs
+    - name: Connect to Tailnet (ephemeral)
       if: always()
-      uses: actions/upload-artifact@v4
+      uses: tailscale/github-action@v4
       with:
-        name: mock-error-logs-${{ runner.os }}
-        if-no-files-found: ignore
-        retention-days: 2
-        path: |
-          payments/error/**
+        oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+        oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+        tags: tag:ci
+        ping: ${{ secrets.REPORTS_TS_HOST_IP }}
 
-    - name: Upload trace logs
+    - name: Prepare SSH key for SFTP
       if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        name: mock-trace-logs-${{ runner.os }}
-        if-no-files-found: ignore
-        retention-days: 2
-        path: |
-          payments/trace/**
+      id: sshkey
+      shell: pwsh
+      run: |
+        ${keyPath} = Join-Path $env:RUNNER_TEMP "reports_ssh_key"
+        @"
+        ${{ secrets.REPORTS_SSH_KEY }}
+        "@ | Set-Content -Path ${keyPath} -NoNewline
 
-    - name: Upload mock artifacts
+        if ($IsWindows) {
+          & icacls $keyPath /inheritance:r | Out-Null
+          & icacls $keyPath /grant:r "${env:USERNAME}:(R)" | Out-Null
+          & icacls $keyPath /grant:r "${env:USERNAME}:(F)" | Out-Null
+          & icacls $keyPath /remove "BUILTIN\Users" "Everyone" "Authenticated Users" 2>$null | Out-Null
+        } else {
+          & chmod 600 $keyPath | Out-Null
+        }
+
+        "key_path=${keyPath}" | Out-File -FilePath ${env:GITHUB_OUTPUT} -Append
+
+    - name: Upload mock logs/artifacts to SFTP
       if: always()
-#      if: false
-      uses: actions/upload-artifact@v4
-      with:
-        name: mock-payments-${{ runner.os }}
-        if-no-files-found: ignore
-        retention-days: 2
-        path: |
-          payments/actual.txt
-          payments/diff.txt
-          payments/mockserver.err.log
-          payments/mockserver.log
-          log.txt
-          payments/reference.txt
-          payments/script_output.json
-          payments/script_output.txt
+      shell: pwsh
+      env:
+        SFTP_HOST: ${{ secrets.REPORTS_TS_HOST_IP }}
+        SFTP_PORT: ${{ secrets.REPORTS_TS_PORT }}
+        SFTP_USER: ${{ secrets.REPORTS_USER }}
+        SSH_KEY_PATH: ${{ steps.sshkey.outputs.key_path }}
+        REMOTE_DIR: upload/logs/mock-payments
+      run: |
+        $artifactPaths = @()
+
+        $errDir = "payments/error"
+        if (Test-Path $errDir) {
+          $errFiles = Get-ChildItem -Path $errDir -Recurse -File -ErrorAction SilentlyContinue
+          if ($errFiles.Count -gt 0) {
+            $errLogs = "mock-error-logs.zip"
+            Compress-Archive -Path $errDir -DestinationPath $errLogs -Force
+            $artifactPaths += $errLogs
+          }
+        }
+
+        $traceDir = "payments/trace"
+        if (Test-Path $traceDir) {
+          $traceFiles = Get-ChildItem -Path $traceDir -Recurse -File -ErrorAction SilentlyContinue
+          if ($traceFiles.Count -gt 0) {
+            $traceLogs = "mock-trace-logs.zip"
+            Compress-Archive -Path $traceDir -DestinationPath $traceLogs -Force
+            $artifactPaths += $traceLogs
+          }
+        }
+
+        $extraPaths = @(
+          "payments/$env:MOCKSERVER_LOG",
+          "payments/$env:MOCKSERVER_ERROR_LOG",
+          $env:MOCKSERVER_REQUEST_LOG,
+          "payments/$env:SCRIPT_JSON",
+          "payments/$env:SCRIPT_OUTPUT"
+        )
+        foreach ($path in $extraPaths) {
+          if (Test-Path $path) {
+            $artifactPaths += $path
+          }
+        }
+
+        if ($artifactPaths.Count -eq 0) {
+          Write-Host "No mock artifacts found for SFTP upload."
+          exit 0
+        }
+
+        & ${env:UPLOAD_SCRIPT} `
+          -WorkflowName $env:GITHUB_WORKFLOW `
+          -RunNumber $env:GITHUB_RUN_NUMBER `
+          -JobName $env:GITHUB_JOB `
+          -Artifacts $artifactPaths `
+          -SftpHost $env:SFTP_HOST `
+          -SftpPort ([int]$env:SFTP_PORT) `
+          -SftpUser $env:SFTP_USER `
+          -SshKeyPath $env:SSH_KEY_PATH `
+          -RemoteBaseDir $env:REMOTE_DIR
