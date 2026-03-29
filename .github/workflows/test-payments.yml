@@ -253,7 +253,7 @@ jobs:
       run: |
         $artifactPaths = @()
 
-        $errDir = "payments/error"
+        $errDir = "error"
         if (Test-Path $errDir) {
           $errFiles = Get-ChildItem -Path $errDir -Recurse -File -ErrorAction SilentlyContinue
           if ($errFiles.Count -gt 0) {
@@ -263,7 +263,7 @@ jobs:
           }
         }
 
-        $traceDir = "payments/trace"
+        $traceDir = "trace"
         if (Test-Path $traceDir) {
           $traceFiles = Get-ChildItem -Path $traceDir -Recurse -File -ErrorAction SilentlyContinue
           if ($traceFiles.Count -gt 0) {
@@ -274,11 +274,11 @@ jobs:
         }
 
         $extraPaths = @(
-          "payments/$env:MOCKSERVER_LOG",
-          "payments/$env:MOCKSERVER_ERROR_LOG",
+          $env:MOCKSERVER_LOG,
+          $env:MOCKSERVER_ERROR_LOG,
           $env:MOCKSERVER_REQUEST_LOG,
-          "payments/$env:SCRIPT_JSON",
-          "payments/$env:SCRIPT_OUTPUT"
+          $env:SCRIPT_JSON,
+          $env:SCRIPT_OUTPUT
         )
         foreach ($path in $extraPaths) {
           if (Test-Path $path) {
