@@ -305,6 +305,8 @@ def _configure_navigation(soup: BeautifulSoup, *, params: MockPageParams, active
             accounts_button = button
             break
     if isinstance(accounts_button, Tag):
+        if accounts_button.name == "button":
+            accounts_button["type"] = "button"
         accounts_button["onclick"] = f"window.location.href='{params.to_url(ACCOUNTS_PATH)}'"
         accounts_button["style"] = "cursor:pointer;"
         if accounts_button.name == "a":

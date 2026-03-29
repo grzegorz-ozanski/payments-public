@@ -27,7 +27,7 @@ DASHBOARD = Locator(By.XPATH, '//a[contains(., "Pulpit konta")]')
 ACCOUNTS_LIST = Locator(By.XPATH, '//span[contains(., "LISTA KONT")]/..')
 
 OVERLAY = Locator(By.CSS_SELECTOR, 'div.popup.center')
-ACCOUNTS_LABEL = Locator(By.CSS_SELECTOR, 'label')
+ACCOUNTS_LABEL = Locator(By.CSS_SELECTOR, 'label.radio-button__label')
 OVERLAY_BUTTON = Locator(By.CSS_SELECTOR, 'button.button')
 LOCATION_NAME = Locator(By.CSS_SELECTOR, '.text.es-text.variant-body-bold.mlxs.mrm')
 AMOUNT = Locator(By.CSS_SELECTOR, '.h1.text.es-text.variant-balance')
