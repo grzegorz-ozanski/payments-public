@@ -11,4 +11,6 @@ jobs:
     uses: ./.github/workflows/test-payments.yml
     secrets: inherit
     with:
-      runner_label: '["windows-latest"]'
+#      runner_label: '["windows-latest"]'
+      runner_label: '["self-hosted", "Windows"]'
+
