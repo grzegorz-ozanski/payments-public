@@ -11,4 +11,5 @@ jobs:
     uses: ./.github/workflows/test-payments.yml
     secrets: inherit
     with:
-      runner_label: '["ubuntu-latest"]'
+#      runner_label: '["ubuntu-latest"]'
+      runner_label: '["self-hosted", "Linux"]'
