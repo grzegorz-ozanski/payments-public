@@ -255,7 +255,7 @@ jobs:
         SFTP_PORT: ${{ secrets.REPORTS_TS_PORT }}
         SFTP_USER: ${{ secrets.REPORTS_USER }}
         SSH_KEY_PATH: ${{ steps.sshkey.outputs.key_path }}
-        REMOTE_DIR: upload/logs/mock-payments
+        REMOTE_DIR: upload/logs
       run: |
         $artifactPaths = @()
 
