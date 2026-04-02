@@ -5,7 +5,7 @@ energa     0,00    Sezamowa  13-03-2026
 actum      1157,70 Hodowlana 20-03-2026
 multimedia 90,00   Hodowlana 31-03-2026
 multimedia 77,00   Sezamowa  31-03-2026
-pewik      27,24   Sezamowa  17-03-2026
+pewik      28,09   Sezamowa  16-01-2026
 opec       2224,08 Sezamowa  15-03-2026
-nordhome   1284,18 Bryla     11-03-2026
-vectra     9,99    Sezamowa  31-03-2026
+nordhome   452,17  Bryla     10-04-2026
+vectra     9,99    Sezamowa  20-03-2026
