@@ -110,6 +110,8 @@ jobs:
     - name: Run payments against mock server
       shell: pwsh
       working-directory: ${{ github.workspace }}
+      env:
+        PAYMENTS_DEBUG_CLICK: 1
       run: |
         $workspaceRoot = Resolve-Path (Get-Location)
         $stdout = Join-Path (Get-Location) "payments/${env:MOCKSERVER_LOG}"
