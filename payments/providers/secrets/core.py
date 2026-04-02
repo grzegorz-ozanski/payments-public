@@ -33,6 +33,7 @@ class Secret:
     def get(self) -> str | None:
         """Return the credential value or raise if not found."""
         if environ.get('PAYMENTS_RUNNING_MOCK_SERVER', '0') == '1':
+            log.debug(f'Returning mock credentials')
             return "mock"
         if value := environ.get(self.environ):
             log.debug(f'Retrieved {self.keyring} from env')
