@@ -4,9 +4,11 @@
 from os import environ
 
 import keyring
+from browser import setup_logging
 
 from payments.payments.exceptions import PaymentError
 
+log = setup_logging(__name__)
 
 class CredentialsError(PaymentError):
     """
@@ -31,9 +33,11 @@ class Secret:
     def get(self) -> str | None:
         """Return the credential value or raise if not found."""
         if value := environ.get(self.environ):
+            log.debug(f'Retrieved {self.keyring} from env')
             return value
         value = keyring.get_password(self.keyring_service, self.keyring)
         if value and value.strip():
+            log.debug(f'Retrieved {self.keyring} from keyring')
             return value.strip()
         raise CredentialsError(f'"{self.keyring}" not found in env {self.environ} '
                                f'or keyring service {self.keyring_service}!')
