@@ -1,6 +1,8 @@
 """
     Energa provider module for reading payments via Selenium automation.
 """
+import os
+
 from selenium.common.exceptions import ElementNotInteractableException, NoSuchElementException, StaleElementReferenceException
 from selenium.webdriver.common.by import By
 
@@ -10,6 +12,8 @@ from payments.providers.provider import Provider, FetchError
 from payments.console import print_stage
 
 log = setup_logging(__name__)
+
+DEBUG_FORCE_JS_INVOICES_CLICK = os.getenv('PAYMENTS_DEBUG_ENERGA_JS_INVOICES_CLICK', '0') == '1'
 
 # === Energa specific constants - URLs, selectors and texts ===
 
@@ -160,7 +164,11 @@ class Energa(Provider):
             if not invoices_button:
                 raise FetchError(f'Could not find invoices button for location {location}!')
             _close_accesibility_modal(browser)
-            browser.click_page_element_with_retry(invoices_button, INVOICES_TAB)
+            if DEBUG_FORCE_JS_INVOICES_CLICK:
+                log.warning('PAYMENTS_DEBUG_ENERGA_JS_INVOICES_CLICK enabled: using JS click for invoices tab')
+                browser.click_page_element_with_retry_using_js(invoices_button, INVOICES_TAB)
+            else:
+                browser.click_page_element_with_retry(invoices_button, INVOICES_TAB)
             due_date = None
             # First check if all invoices are already paid
             all_paid = browser.wait_for_page_element(ALL_PAID, 2)
