@@ -112,6 +112,7 @@ jobs:
       working-directory: ${{ github.workspace }}
       env:
         PAYMENTS_DEBUG_CLICK: 1
+        PAYMENTS_DEBUG_CLICK_FOCUS: 1
       run: |
         $workspaceRoot = Resolve-Path (Get-Location)
         $stdout = Join-Path (Get-Location) "payments/${env:MOCKSERVER_LOG}"
