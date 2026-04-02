@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 from bs4 import BeautifulSoup, Tag
+from bs4.element import AttributeValueList
 from bs4.element import NavigableString
 from flask import Blueprint, redirect, request, url_for
 from flask import Request
@@ -335,13 +337,19 @@ def _configure_navigation(soup: BeautifulSoup, *, params: MockPageParams, active
 
 def _set_tab_active_state(tab: Tag, is_active: bool) -> None:
     """Keep tab classes aligned with the selected state from the captured page."""
-    classes = list(tab.get("class", []))
+    class_attr = tab.get("class")
+    if isinstance(class_attr, str):
+        classes = class_attr.split()
+    elif class_attr is None:
+        classes = []
+    else:
+        classes = list(class_attr)
     if is_active and "active" not in classes:
         classes.append("active")
     if not is_active:
         classes = [class_name for class_name in classes if class_name != "active"]
     if classes:
-        tab["class"] = classes
+        tab["class"] = cast(AttributeValueList, classes)
 
 
 def _set_location_header(soup: BeautifulSoup, account: dict[str, str]) -> None:
