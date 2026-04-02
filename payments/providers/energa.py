@@ -10,7 +10,6 @@ from browser import setup_logging, Browser, Locator
 from payments.payments import Amount, DueDate, Payment
 from payments.providers.provider import Provider, FetchError
 from payments.console import print_stage
-from time import sleep
 
 log = setup_logging(__name__)
 
