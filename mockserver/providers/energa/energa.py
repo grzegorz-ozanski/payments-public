@@ -305,28 +305,43 @@ def _configure_navigation(soup: BeautifulSoup, *, params: MockPageParams, active
             accounts_button = button
             break
     if isinstance(accounts_button, Tag):
-        if accounts_button.name == "button":
-            accounts_button.name = "a"
-            accounts_button.attrs.pop("type", None)
-            accounts_button["role"] = "button"
-        accounts_button.attrs.pop("onclick", None)
+        accounts_button.name = "button"
+        accounts_button["type"] = "button"
+        accounts_button["data-href"] = params.to_url(ACCOUNTS_PATH)
+        accounts_button["data-linked"] = "true"
         accounts_button["style"] = "cursor:pointer;"
-        accounts_button["href"] = params.to_url(ACCOUNTS_PATH)
+        accounts_button.attrs.pop("href", None)
+        accounts_button.attrs.pop("role", None)
+        accounts_button["onclick"] = "window.location.href=this.dataset.href;"
 
     dashboard_link = soup.select_one("#main-tab-dashboard")
     if isinstance(dashboard_link, Tag):
         dashboard_link["href"] = params.to_url(DASHBOARD_PATH)
         dashboard_link["aria-selected"] = "true" if active == "dashboard" else "false"
+        _set_tab_active_state(dashboard_link, active == "dashboard")
 
     invoices_link = soup.select_one("#main-tab-payments-unpaid")
     if isinstance(invoices_link, Tag):
         invoices_link["href"] = params.to_url(INVOICES_PATH)
         invoices_link["aria-selected"] = "true" if active == "invoices" else "false"
+        _set_tab_active_state(invoices_link, active == "invoices")
 
     invoices_subtab = soup.select_one("#tab-payments-unpaid")
     if isinstance(invoices_subtab, Tag):
         invoices_subtab["href"] = params.to_url(INVOICES_PATH)
         invoices_subtab["aria-selected"] = "true" if active == "invoices" else "false"
+        _set_tab_active_state(invoices_subtab, active == "invoices")
+
+
+def _set_tab_active_state(tab: Tag, is_active: bool) -> None:
+    """Keep tab classes aligned with the selected state from the captured page."""
+    classes = list(tab.get("class", []))
+    if is_active and "active" not in classes:
+        classes.append("active")
+    if not is_active:
+        classes = [class_name for class_name in classes if class_name != "active"]
+    if classes:
+        tab["class"] = classes
 
 
 def _set_location_header(soup: BeautifulSoup, account: dict[str, str]) -> None:
