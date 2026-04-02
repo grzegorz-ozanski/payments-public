@@ -105,7 +105,7 @@ class Vectra(Provider):
         if not invoices_button:
             total.comment = 'Timed out waiting for invoices button'
             return [total]
-        invoices_button.click()
+        browser.click_element_using_js(invoices_button)
         # Get unpaid invoices
         unpaid_invoices = browser.wait_for_page_elements(INVOICES_LIST)
         if not unpaid_invoices:
