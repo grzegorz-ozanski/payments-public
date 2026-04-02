@@ -165,17 +165,19 @@ jobs:
             Pop-Location
           }
         } finally {
-          $paths = @($stdout, $stderr, $requestLog)
-          foreach ($path in $paths) {
-            if (Test-Path $path) {
-              Write-Host "===== $path ====="
-              Get-Content $path
-            } else {
-              Write-Host "===== $path (not found) ====="
+          if ($env:PRINT_LOGS -eq 1) {
+            $paths = @($stdout, $stderr, $requestLog)
+            foreach ($path in $paths) {
+              if (Test-Path $path) {
+                Write-Host "===== $path ====="
+                Get-Content $path
+              } else {
+                Write-Host "===== $path (not found) ====="
+              }
             }
-          }
-          if ($process -and -not $process.HasExited) {
-            Stop-Process -Id ([int]$process.Id) -Force -ErrorAction SilentlyContinue
+            if ($process -and -not $process.HasExited) {
+              Stop-Process -Id ([int]$process.Id) -Force -ErrorAction SilentlyContinue
+            }
           }
         }
 
