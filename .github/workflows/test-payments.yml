@@ -110,9 +110,6 @@ jobs:
     - name: Run payments against mock server
       shell: pwsh
       working-directory: ${{ github.workspace }}
-      env:
-        PAYMENTS_DEBUG_CLICK: 1
-        PAYMENTS_DEBUG_CLICK_FOCUS: 1
       run: |
         $workspaceRoot = Resolve-Path (Get-Location)
         $stdout = Join-Path (Get-Location) "payments/${env:MOCKSERVER_LOG}"
@@ -163,8 +160,7 @@ jobs:
 
           Push-Location payments
           try {
-            uv run --package payments payments -v -t -o ${env:SCRIPT_OUTPUT} -j ${env:SCRIPT_JSON} `
-            -p energa
+            uv run --package payments payments -v -t -o ${env:SCRIPT_OUTPUT} -j ${env:SCRIPT_JSON}
           } finally {
             Pop-Location
           }
