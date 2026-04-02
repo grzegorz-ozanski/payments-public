@@ -59,6 +59,7 @@ class ProviderConfig:
         env_name = 'PAYMENTS_MOCK_SERVER'
         if configured_url := os.getenv(env_name):
             log.debug('Using mock server from %s=%s', env_name, configured_url)
+            os.environ['PAYMENTS_RUNNING_MOCK_SERVER'] = '1'
             return configured_url
 
         try:
@@ -69,6 +70,7 @@ class ProviderConfig:
             return None
 
         log.info('Detected local mock server at %s', base_url)
+        os.environ['PAYMENTS_RUNNING_MOCK_SERVER'] = '1'
         return base_url
 
 def _sleep_with_message(amount: int, message: str) -> None:
