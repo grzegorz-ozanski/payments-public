@@ -10,6 +10,7 @@ from browser import setup_logging, Browser, Locator
 from payments.payments import Amount, DueDate, Payment
 from payments.providers.provider import Provider, FetchError
 from payments.console import print_stage
+from time import sleep
 
 log = setup_logging(__name__)
 
@@ -203,7 +204,7 @@ class Energa(Provider):
             payments.append(Payment(self.name, location, due_date, amount, comment))
             log.debug('Moving to the next location')
             browser.wait_for_page_element(ACCOUNTS_LIST)
-            browser.safe_click_page_element(ACCOUNTS_LIST)
+            browser.click_page_element_using_js(ACCOUNTS_LIST)
             if (locations_list_or_none := browser.wait_for_page_elements(ACCOUNTS_LABEL)) is None:
                 raise FetchError('Unexpected error: locations list is empty after page reload!')
             locations_list = locations_list_or_none
