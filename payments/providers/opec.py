@@ -94,6 +94,7 @@ class Opec(Provider):
                 if not months_table:
                     raise FetchError('Months table not found after page reload!')
             months = months_table.find_page_elements(MONTH_TABLE_ROW)
+            months_url = browser.current_url
             log.web_trace(f'pre-months-table-{i}-click')
             months[i].click()
             payments = browser.wait_for_page_element(PAYMENTS_TABLE, 1)
@@ -107,7 +108,7 @@ class Opec(Provider):
                     if len(matches) > 1:
                         log.warning('Multiple matches found for payment due date, first chosen:\n%s', matches)
                     break
-            browser.back()
+            browser.get(months_url)
         return [Payment(self.name, self.locations[0], due_date, amount)]
 
     def _is_logged_in(self, browser: Browser) -> bool:
