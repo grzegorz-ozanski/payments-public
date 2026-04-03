@@ -317,6 +317,8 @@ def _build_invoice_wrapper(
     paid: bool = False,
 ) -> Tag:
     """Create a minimal invoice row with the same column structure as the provider expects."""
+    formatted_amount = amount if amount.endswith("zł") else f"{amount} zł"
+
     row = soup.new_tag("div", attrs={"class": "table-row agreemnet-row row row-clicked invoice_element outline-focus"})
     row.append(soup.new_tag("div", attrs={"class": "color-agreements"}))
     row.append(soup.new_tag("div", attrs={"class": "color-bg-agreements"}))
@@ -337,8 +339,12 @@ def _build_invoice_wrapper(
     container.append(due_col)
 
     amount_col = soup.new_tag("div", attrs={"class": "small-3 large-15 columns"})
+    amount_label = soup.new_tag("span")
+    amount_label.string = "Kwota faktury"
     amount_span = soup.new_tag("span")
-    amount_span.string = f'{amount} z\u0142'
+    amount_span.string = formatted_amount
+    amount_col.append(amount_label)
+    amount_col.append(soup.new_tag("br"))
     amount_col.append(amount_span)
     container.append(amount_col)
 
