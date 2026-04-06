@@ -5,7 +5,7 @@ on:
 #  push:
 #    branches: [ 'master', 'html-test' ]
   schedule:
-    - cron: "5 6 * * *"  # Daily @7.05
+    - cron: "5 6 * * *"  # Daily @7.05 CET/8.05 CEST
   workflow_dispatch:
 
 jobs:

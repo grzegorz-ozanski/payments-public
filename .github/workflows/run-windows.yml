@@ -3,7 +3,7 @@ name: Run payments on Windows
 
 on:
   schedule:
-    - cron: "5 7 * * *" # Daily @8.05
+    - cron: "5 7 * * *" # Daily @8.05 CET/9.05 CEST
   workflow_dispatch:
 
 jobs:
