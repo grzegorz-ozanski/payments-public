@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict
 from urllib.parse import urlencode
 
+from bs4 import BeautifulSoup
 from flask import Request
 
 DEFAULT_MOCK_DATA_CONFIG = Path(__file__).with_name("mock_data.json")
@@ -187,3 +188,22 @@ def provider_params_from_request(
         default_amount=provider_defaults.get("amount", default_amount),
         default_due_date=provider_defaults.get("due_date", default_due_date),
     )
+
+def remove_external_scripts(soup: BeautifulSoup) -> None:
+    """Strip original external scripts so the archived HTML stays static inside the mock."""
+    for script in soup.find_all("script", src=True):
+        script.decompose()
+
+
+def append_helper_script(soup: BeautifulSoup, script_content: str) -> None:
+    """Append inline JavaScript used to adapt a captured page to mock-server behavior."""
+    body = soup.body
+    assert body is not None
+    tag = soup.new_tag("script")
+    tag.string = script_content
+    body.append(tag)
+
+
+def clone_soup(source: BeautifulSoup) -> BeautifulSoup:
+    """Return a fresh soup instance to avoid mutating the shared HTML template."""
+    return BeautifulSoup(str(source), "html.parser")
