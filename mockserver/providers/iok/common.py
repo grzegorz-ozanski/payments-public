@@ -1,5 +1,3 @@
-from collections.abc import Callable
-
 from flask import redirect, request
 from werkzeug.wrappers import Response
 from mockserver.providers.common import (MockPageParams, append_helper_script, clone_soup, remove_external_scripts)
