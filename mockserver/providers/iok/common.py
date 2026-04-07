@@ -15,6 +15,7 @@ class AmountAndDueDateFactory(Protocol):
     def __call__(self, soup: BeautifulSoup, *, amount: str | None, due_date: str | None) -> None: ...
 
 def iok_login(params: MockPageParams, login_path: str, home_path: str) -> Response:
+    """ Render IOK based provider mock login page """
     username = request.form.get("nazwaUzytkownika", "")
     password = request.form.get("haslo", "")
 
