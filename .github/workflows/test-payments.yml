@@ -35,6 +35,8 @@ jobs:
       contents: read
 
     env:
+      BROWSER_LOG_FILENAME:    ${{ inputs.debug_workflow && format('{0}/testdata/test_trace.log', github.workspace) || 'trace.log' }}
+      BROWSER_LOG_TO_CONSOLE:  false
       ACTUAL_CONTENT: actual.txt
       COMPARE_SCRIPT: .github/scripts/compare-output.ps1
       DIFF_FILE: diff.txt
@@ -45,6 +47,7 @@ jobs:
       REFERENCE_CONTENT: reference.txt
       REFERENCE_OUTPUT: .github/data/mock_output.txt
       REPORTS_TS_HOSTNAME: reports.perch-antares.ts.net
+      SCRIPT_HTML: script_output.html
       SCRIPT_JSON: script_output.json
       SCRIPT_OUTPUT: script_output.txt
       UPLOAD_SCRIPT: .github/scripts/upload-artifacts-sftp.ps1
@@ -180,6 +183,14 @@ jobs:
             }
           }
         }
+
+    - name: Generate HTML output
+      continue-on-error: true
+      shell: pwsh
+      run: |
+        python payments/html_output.py -o ${{ env.SCRIPT_OUTPUT }} -l ${{ env.BROWSER_LOG_FILENAME }} -H ${{ env.SCRIPT_HTML }} -n
+        (Get-Content -Path ${{ env.SCRIPT_OUTPUT }} -Raw).TrimEnd() + "`n`n" | Append-IfExists -Path ${env:GITHUB_STEP_SUMMARY}
+
 
     - name: Print mock server logs on failure
       if: failure()
