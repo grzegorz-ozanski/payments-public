@@ -189,7 +189,7 @@ jobs:
       shell: pwsh
       run: |
         python payments/html_output.py -o ${{ env.SCRIPT_OUTPUT }} -l ${{ env.BROWSER_LOG_FILENAME }} -H ${{ env.SCRIPT_HTML }} -n
-        (Get-Content -Path ${{ env.SCRIPT_OUTPUT }} -Raw).TrimEnd() + "`n`n" | Append-IfExists -Path ${env:GITHUB_STEP_SUMMARY}
+        (Get-Content -Path ${{ env.SCRIPT_OUTPUT }} -Raw).TrimEnd() + "`n`n" | Out-File -FilePath ${env:GITHUB_STEP_SUMMARY} -Append
 
 
     - name: Print mock server logs on failure
