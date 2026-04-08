@@ -116,18 +116,18 @@ jobs:
     - name: Add pyright payments results to summary
       if: always()
       shell: pwsh
-      working-directory: payments
+      working-directory: ${{ github.workspace }}
       run: |
         echo '### ✅ Pyright Summary' >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
-        pyright >> ${env:GITHUB_STEP_SUMMARY}
+        pyright payments --pythonpath .venv/bin/python >> ${env:GITHUB_STEP_SUMMARY}
 
     - name: Add pyright browser results to summary
       if: always()
       shell: pwsh
-      working-directory: browser
+      working-directory: ${{ github.workspace }}
       run: |
-        pyright >> ${env:GITHUB_STEP_SUMMARY}
+        pyright browser --pythonpath .venv/bin/python >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
 
     - name: Add ruff results to summary
