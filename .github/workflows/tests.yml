@@ -41,22 +41,30 @@ jobs:
       with:
         python-version: '3.11'
 
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
+      with:
+        enable-cache: true
+
     - name: Set up Node.js
       uses: actions/setup-node@v4
       with:
         node-version: 'lts/*'
 
-    - name: Install dependencies
+    - name: Create temporary uv workspace
       shell: pwsh
-      working-directory: payments
+      working-directory: ${{ github.workspace }}
       run: |
-        pip install -r requirements-dev.txt
+        @'
+        [tool.uv.workspace]
+        members = ["browser", "payments"]
+        '@ | Set-Content -Path pyproject.toml -Encoding utf8NoBOM
 
-    - name: Prepare environment
+    - name: Install dependencies with uv
       shell: pwsh
+      working-directory: ${{ github.workspace }}
       run: |
-        # Add browser repo to PYTHONPATH
-        echo "PYTHONPATH=$env:GITHUB_WORKSPACE/browser" >> $env:GITHUB_ENV
+        uv sync --all-packages --group dev
 
     - name: Install Pyright
       shell: pwsh
@@ -65,13 +73,12 @@ jobs:
 
     - name: Run tests with coverage
       shell: pwsh
+      working-directory: ${{ github.workspace }}
       run: |
-        ls
-        pip show coverage
-        coverage run --source=payments -m pytest payments
-        coverage report > ${env:COVERAGE_REPORT_FILE}
-        coverage html
-        coverage report
+        uv run --package payments coverage run --source=payments/payments -m pytest payments/payments/tests
+        uv run --package payments coverage report > ${env:COVERAGE_REPORT_FILE}
+        uv run --package payments coverage html
+        uv run --package payments coverage report
 
     - name: Prepare HTML payments coverage report for upload
       if: always()
@@ -99,10 +106,11 @@ jobs:
     - name: Add mypy results to summary
       if: always()
       shell: pwsh
+      working-directory: ${{ github.workspace }}
       run: |
         echo '### ✅ Static Analysis Summary' >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
-        mypy . --strict --ignore-missing-imports >> ${env:GITHUB_STEP_SUMMARY}
+        uv run --package payments mypy payments browser --strict --ignore-missing-imports >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
 
     - name: Add pyright payments results to summary
@@ -125,10 +133,11 @@ jobs:
     - name: Add ruff results to summary
       if: always()
       shell: pwsh
+      working-directory: ${{ github.workspace }}
       run: |
         echo '### ✅ Ruff Summary' >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
-        ruff check . >> ${env:GITHUB_STEP_SUMMARY}
+        uv run --package payments ruff check payments browser >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
 
     - name: Connect to Tailnet (ephemeral)
