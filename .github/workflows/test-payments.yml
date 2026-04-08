@@ -93,23 +93,6 @@ jobs:
       run: |
         uv sync --package payments --group dev
 
-    - name: Prepare mock credentials
-      shell: pwsh
-      run: |
-        $providers = uv run --package payments payments --list-providers
-
-        if (-not $providers) {
-          throw 'Could not read providers list from payments --list-providers.'
-        }
-
-        $envLines = foreach ($provider in $providers) {
-          $name = $provider.ToUpperInvariant()
-          "${name}_USERNAME=mock"
-          "${name}_PASSWORD=mock"
-        }
-
-        $envLines | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
     - name: Run payments against mock server
       shell: pwsh
       working-directory: ${{ github.workspace }}
