@@ -79,9 +79,10 @@ class PaymentsManager:
         try:
             for provider in self.providers:
                 start = time.perf_counter()
-                _print_banner(f'Processing service {provider.name}...')
-                with manager.session(provider.needs_clear_user_profile) as browser:
-                    payments += provider.get_payments(browser)
+                with log.group(provider.name):
+                    _print_banner(f'Processing service {provider.name}...')
+                    with manager.session(provider.needs_clear_user_profile) as browser:
+                        payments += provider.get_payments(browser)
                 provider_timings[provider.name] = time.perf_counter() - start
             return PaymentsList(payments, provider_timings)
         finally:
