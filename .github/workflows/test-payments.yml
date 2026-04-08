@@ -279,7 +279,8 @@ jobs:
           $env:MOCKSERVER_ERROR_LOG,
           $env:MOCKSERVER_REQUEST_LOG,
           $env:SCRIPT_JSON,
-          $env:SCRIPT_OUTPUT
+          $env:SCRIPT_OUTPUT,
+          $env:SCRIPT_HTML        
         )
         foreach ($path in $extraPaths) {
           if (Test-Path $path) {
