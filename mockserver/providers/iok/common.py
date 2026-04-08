@@ -1,3 +1,6 @@
+"""
+    Common function for mocks of IOK-based pages
+"""
 from flask import redirect, request
 from werkzeug.wrappers import Response
 from mockserver.providers.common import (MockPageParams, append_helper_script, clone_soup, remove_external_scripts)

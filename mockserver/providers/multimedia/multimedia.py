@@ -8,7 +8,8 @@ from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
-from mockserver.providers.common import MockPageParams, provider_mock_data
+from mockserver.providers.common import (MockPageParams, provider_mock_data,
+                                         append_helper_script, clone_soup, provider_asset)
 
 
 BASE_PATH = "/multimedia"
@@ -78,17 +79,7 @@ def multimedia_logout() -> Response:
 @bp.get(f"{BASE_PATH}/TSPD/<path:_asset_path>")
 def multimedia_asset(_asset_path: str) -> Response:
     """Return a tiny placeholder payload for archived Multimedia asset URLs."""
-    if _asset_path.endswith((".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico")):
-        return Response(b"", mimetype="image/png")
-    if _asset_path.endswith((".css", ".js", ".json", ".map", ".woff", ".woff2", ".ttf")):
-        return Response("", mimetype="text/plain")
-    return Response("", mimetype="application/octet-stream")
-
-
-def _clone_soup(source: BeautifulSoup) -> BeautifulSoup:
-    """Return a fresh soup instance to avoid mutating the shared HTML template."""
-    return BeautifulSoup(str(source), "html.parser")
-
+    return provider_asset(_asset_path)
 
 def _remove_dynamic_content(soup: BeautifulSoup) -> None:
     """Drop archived scripts and overlays so the mock page stays static and predictable."""
@@ -103,15 +94,6 @@ def _remove_dynamic_content(soup: BeautifulSoup) -> None:
     ):
         for element in soup.select(selector):
             element.decompose()
-
-
-def _append_helper_script(soup: BeautifulSoup, script_content: str) -> None:
-    """Append inline JavaScript used to adapt a captured page to mock-server behavior."""
-    body = soup.body
-    assert body is not None
-    tag = soup.new_tag("script")
-    tag.string = script_content
-    body.append(tag)
 
 
 def _class_values(tag: Tag) -> list[str]:
@@ -151,7 +133,7 @@ def _get_invoices() -> list[tuple[str, str, str]]:
 
 def _render_login_page(*, params: MockPageParams) -> str:
     """Prepare the captured login page HTML so Selenium can submit the mock form."""
-    soup = _clone_soup(LOGIN_SOUP)
+    soup = clone_soup(LOGIN_SOUP)
     _remove_dynamic_content(soup)
 
     form = soup.select_one("form#Form1")
@@ -182,7 +164,7 @@ def _render_login_page(*, params: MockPageParams) -> str:
 
     _stabilize_login_layout(soup)
 
-    _append_helper_script(
+    append_helper_script(
         soup,
         """
         document.title = 'Multimedia mock - login';
@@ -246,7 +228,7 @@ def _stabilize_login_layout(soup: BeautifulSoup) -> None:
 
 def _render_home_page(*, params: MockPageParams) -> str:
     """Prepare the post-login page with either invoices or the all-paid state."""
-    soup = _clone_soup(HOME_SOUP)
+    soup = clone_soup(HOME_SOUP)
     _remove_dynamic_content(soup)
 
     _remove_login_panel(soup)
@@ -254,7 +236,7 @@ def _render_home_page(*, params: MockPageParams) -> str:
     _configure_logout_button(soup)
     _configure_invoice_section(soup, params=params)
 
-    _append_helper_script(
+    append_helper_script(
         soup,
         """
         document.title = 'Multimedia mock - home';

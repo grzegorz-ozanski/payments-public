@@ -7,7 +7,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
-from mockserver.providers.common import MockPageParams, provider_params_from_request
+from mockserver.providers.common import MockPageParams, provider_params_from_request, append_helper_script, clone_soup
 
 
 BASE_PATH = "/pgnig"
@@ -102,11 +102,6 @@ def pgnig_asset(_asset_path: str) -> Response:
     return Response("", mimetype="application/octet-stream")
 
 
-def _clone_soup(source: BeautifulSoup) -> BeautifulSoup:
-    """Return a fresh soup instance to avoid mutating the shared HTML template."""
-    return BeautifulSoup(str(source), "html.parser")
-
-
 def _remove_dynamic_content(soup: BeautifulSoup) -> None:
     """Drop archived scripts and overlays so the mock page stays static and predictable."""
     for element in soup.find_all(["script", "iframe", "noscript", "df-messenger", "apple-pay-merchandising-modal"]):
@@ -125,18 +120,9 @@ def _remove_dynamic_content(soup: BeautifulSoup) -> None:
             element.decompose()
 
 
-def _append_helper_script(soup: BeautifulSoup, script_content: str) -> None:
-    """Append inline JavaScript used to adapt a captured page to mock-server behavior."""
-    body = soup.body
-    assert body is not None
-    tag = soup.new_tag("script")
-    tag.string = script_content
-    body.append(tag)
-
-
 def _render_login_page(*, params: MockPageParams) -> str:
     """Prepare the captured login page HTML so Selenium can submit the mock form."""
-    soup = _clone_soup(LOGIN_SOUP)
+    soup = clone_soup(LOGIN_SOUP)
     _remove_dynamic_content(soup)
 
     form = soup.select_one('div[data-testid="login/form"] form')
@@ -159,7 +145,7 @@ def _render_login_page(*, params: MockPageParams) -> str:
             error.string = "Nieprawid\u0142owy login lub has\u0142o"
             title.insert_after(error)
 
-    _append_helper_script(
+    append_helper_script(
         soup,
         """
         document.title = 'PGNiG mock - login';
@@ -171,7 +157,7 @@ def _render_login_page(*, params: MockPageParams) -> str:
 
 def _render_home_page(*, params: MockPageParams) -> str:
     """Prepare the dashboard page with address details and the local invoices route."""
-    soup = _clone_soup(HOME_SOUP)
+    soup = clone_soup(HOME_SOUP)
     _remove_dynamic_content(soup)
 
     assert params.location is not None
@@ -181,7 +167,7 @@ def _render_home_page(*, params: MockPageParams) -> str:
     _configure_dashboard_status(soup, params=params)
     _ensure_logout_button(soup)
 
-    _append_helper_script(
+    append_helper_script(
         soup,
         """
         document.title = 'PGNiG mock - home';
@@ -192,7 +178,7 @@ def _render_home_page(*, params: MockPageParams) -> str:
 
 def _render_invoices_page(*, params: MockPageParams) -> str:
     """Prepare the invoices page with one unpaid row or a scenario-specific empty state."""
-    soup = _clone_soup(INVOICES_SOUP)
+    soup = clone_soup(INVOICES_SOUP)
     _remove_dynamic_content(soup)
 
     assert params.location is not None
@@ -203,7 +189,7 @@ def _render_invoices_page(*, params: MockPageParams) -> str:
     _configure_invoice_rows(soup, params=params)
     _ensure_logout_button(soup)
 
-    _append_helper_script(
+    append_helper_script(
         soup,
         """
         document.title = 'PGNiG mock - invoices';

@@ -9,7 +9,8 @@ from werkzeug.wrappers import Response
 from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 
-from mockserver.providers.common import MockPageParams, provider_mock_data
+from mockserver.providers.common import (MockPageParams, provider_mock_data,
+                                         append_helper_script, clone_soup, format_due_date, remove_external_scripts)
 
 BASE_PATH = "/opec"
 LOGIN_PATH = f"{BASE_PATH}/"
@@ -88,25 +89,6 @@ def opec_asset(_asset_path: str) -> Response:
     return Response("", mimetype="application/octet-stream")
 
 
-def _remove_external_scripts(soup: BeautifulSoup) -> None:
-    """Strip original external scripts so the archived HTML stays static inside the mock."""
-    for script in soup.find_all("script", src=True):
-        script.decompose()
-
-
-def _append_helper_script(soup: BeautifulSoup, script_content: str) -> None:
-    """Append inline JavaScript used to adapt a captured page to mock-server behavior."""
-    body = soup.body
-    assert body is not None
-    tag = soup.new_tag("script")
-    tag.string = script_content
-    body.append(tag)
-
-
-def _clone_soup(source: BeautifulSoup) -> BeautifulSoup:
-    """Return a fresh soup instance to avoid mutating the shared HTML template."""
-    return BeautifulSoup(str(source), "html.parser")
-
 
 def _params_from_request() -> MockPageParams:
     """Build common mock params for the current OPEC request."""
@@ -117,9 +99,7 @@ def _params_from_request() -> MockPageParams:
         default_amount=provider_data.get("amount", DEFAULT_AMOUNT),
         default_due_date=provider_data.get("due_date", MATCH_DUE_DATE),
     )
-    params.due_date = params.due_date or MATCH_DUE_DATE
-    day, month, year = params.due_date.split('-')
-    params.due_date = f'{year}-{month}-{day}'
+    params.due_date = format_due_date(params.due_date or MATCH_DUE_DATE)
     return params
 
 
@@ -141,8 +121,8 @@ def _month_from_due_date(due_date: str | None) -> str:
 
 def _render_login_page(*, params: MockPageParams) -> str:
     """Prepare the captured login page HTML so Selenium can submit the mock form."""
-    soup = _clone_soup(LOGIN_SOUP)
-    _remove_external_scripts(soup)
+    soup = clone_soup(LOGIN_SOUP)
+    remove_external_scripts(soup)
 
     form = soup.select_one("form")
     if form is not None:
@@ -157,7 +137,7 @@ def _render_login_page(*, params: MockPageParams) -> str:
             items[0]["style"] = ""
             items[0].string = "Nieprawidlowy login lub haslo"
 
-    _append_helper_script(
+    append_helper_script(
         soup,
         """
         document.title = 'OPEC mock - login';
@@ -169,15 +149,15 @@ def _render_login_page(*, params: MockPageParams) -> str:
 
 def _render_home_page(*, params: MockPageParams) -> str:
     """Prepare the object card page with amount and clickable history rows."""
-    soup = _clone_soup(HOME_SOUP)
-    _remove_external_scripts(soup)
+    soup = clone_soup(HOME_SOUP)
+    remove_external_scripts(soup)
 
     _configure_logout(soup)
     _configure_location(soup, location=params.location)
     _configure_amount(soup, params=params)
     _configure_months_table(soup, params=params)
 
-    _append_helper_script(
+    append_helper_script(
         soup,
         """
         document.title = 'OPEC mock - home';
@@ -225,14 +205,14 @@ def _render_home_page(*, params: MockPageParams) -> str:
 
 def _render_month_page(*, params: MockPageParams) -> str:
     """Prepare the month details page with a payments table matching the provider selectors."""
-    soup = _clone_soup(MONTH_SOUP)
-    _remove_external_scripts(soup)
+    soup = clone_soup(MONTH_SOUP)
+    remove_external_scripts(soup)
 
     _configure_logout(soup)
     _configure_location(soup, location=params.location)
     _configure_month_details(soup, params=params)
 
-    _append_helper_script(
+    append_helper_script(
         soup,
         """
         document.title = 'OPEC mock - month';

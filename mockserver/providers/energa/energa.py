@@ -12,7 +12,8 @@ from flask import Blueprint, redirect, request, url_for
 from flask import Request
 from werkzeug.wrappers import Response
 
-from mockserver.providers.common import MockPageParams, provider_params_from_request
+from mockserver.providers.common import (MockPageParams, provider_params_from_request,
+                                         append_helper_script, clone_soup, provider_asset)
 
 BASE_PATH = "/energa"
 LOGIN_PATH = f"{BASE_PATH}/"
@@ -76,6 +77,7 @@ def energa_parameters_from_request(
     default_amount: str = DEFAULT_AMOUNT,
     default_due_date: str = DEFAULT_DUE_DATE
 ) ->  MockPageParams:
+    """ Energa default parameters """
     params = provider_params_from_request(
         page_request,
         "energa",
@@ -138,16 +140,7 @@ def energa_logout() -> Response:
 @bp.get(f"{BASE_PATH}{ASSET_PREFIX}/<path:_asset_path>")
 def energa_asset(_asset_path: str) -> Response:
     """Return a tiny placeholder payload for archived Energa asset URLs."""
-    if _asset_path.endswith((".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico")):
-        return Response(b"", mimetype="image/png")
-    if _asset_path.endswith((".css", ".js", ".json", ".map", ".woff", ".woff2", ".ttf")):
-        return Response("", mimetype="text/plain")
-    return Response("", mimetype="application/octet-stream")
-
-
-def _clone_soup(source: BeautifulSoup) -> BeautifulSoup:
-    """Return a fresh soup instance to avoid mutating the shared HTML template."""
-    return BeautifulSoup(str(source), "html.parser")
+    return provider_asset(_asset_path)
 
 
 def _get_account(location: str | None) -> dict[str, str]:
@@ -174,15 +167,6 @@ def _remove_dynamic_content(soup: BeautifulSoup) -> None:
     ):
         for element in soup.select(selector):
             element.decompose()
-
-
-def _append_helper_script(soup: BeautifulSoup, script_content: str) -> None:
-    """Append inline JavaScript used to adapt a captured page to mock behavior."""
-    body = soup.body
-    assert body is not None
-    tag = soup.new_tag("script")
-    tag.string = script_content
-    body.append(tag)
 
 
 def _rewrite_asset_paths(soup: BeautifulSoup) -> None:
@@ -273,7 +257,7 @@ def _configure_user_menu(soup: BeautifulSoup) -> None:
 def _configure_account_labels(soup: BeautifulSoup, *, params: MockPageParams) -> None:
     """Make account labels navigate directly to the mocked dashboard views."""
     labels = soup.select("label.radio-button__label")
-    for label, account in zip(labels, ACCOUNTS, strict=False):
+    for label, account in zip(labels, ACCOUNTS):
         account_params = MockPageParams(
             scenario=params.scenario,
             location=account["location"],
@@ -428,11 +412,11 @@ def _configure_invoices_table(soup: BeautifulSoup, *, account: dict[str, str], p
 
 def _render_login_page(*, params: MockPageParams) -> str:
     """Prepare the captured Energa login page for mock use."""
-    soup = _clone_soup(LOGIN_SOUP)
+    soup = clone_soup(LOGIN_SOUP)
     _remove_dynamic_content(soup)
     _rewrite_asset_paths(soup)
     _configure_login_form(soup, params=params)
-    _append_helper_script(
+    append_helper_script(
         soup,
         """
         document.title = 'Energa mock - login';
@@ -448,7 +432,7 @@ def _render_login_page(*, params: MockPageParams) -> str:
 
 def _render_accounts_page(*, params: MockPageParams) -> str:
     """Prepare the captured account list page with mock navigation."""
-    soup = _clone_soup(ACCOUNTS_SOUP)
+    soup = clone_soup(ACCOUNTS_SOUP)
     _remove_dynamic_content(soup)
     _rewrite_asset_paths(soup)
     _configure_user_menu(soup)
@@ -457,26 +441,26 @@ def _render_accounts_page(*, params: MockPageParams) -> str:
     else:
         for label in soup.select("label.radio-button__label"):
             label.decompose()
-    _append_helper_script(soup, "document.title = 'Energa mock - accounts';")
+    append_helper_script(soup, "document.title = 'Energa mock - accounts';")
     return str(soup)
 
 
 def _render_dashboard_page(account: dict[str, str], *, params: MockPageParams) -> str:
     """Prepare the account dashboard page used to read the total balance."""
-    soup = _clone_soup(INVOICES_SOUP)
+    soup = clone_soup(INVOICES_SOUP)
     _remove_dynamic_content(soup)
     _rewrite_asset_paths(soup)
     _configure_user_menu(soup)
     _set_location_header(soup, account)
     _configure_navigation(soup, params=params, active="dashboard")
     _configure_amount(soup, amount="0,00" if params.scenario == "no_overdue" else (params.amount or account["amount"]))
-    _append_helper_script(soup, "document.title = 'Energa mock - dashboard';")
+    append_helper_script(soup, "document.title = 'Energa mock - dashboard';")
     return str(soup)
 
 
 def _render_invoices_page(account: dict[str, str], *, params: MockPageParams) -> str:
     """Prepare the captured invoices page with mock data for the selected account."""
-    soup = _clone_soup(INVOICES_SOUP)
+    soup = clone_soup(INVOICES_SOUP)
     _remove_dynamic_content(soup)
     _rewrite_asset_paths(soup)
     _configure_user_menu(soup)
@@ -484,5 +468,5 @@ def _render_invoices_page(account: dict[str, str], *, params: MockPageParams) ->
     _configure_navigation(soup, params=params, active="invoices")
     _configure_amount(soup, amount="0,00" if params.scenario == "no_overdue" else (params.amount or account["amount"]))
     _configure_invoices_table(soup, account=account, params=params)
-    _append_helper_script(soup, "document.title = 'Energa mock - invoices';")
+    append_helper_script(soup, "document.title = 'Energa mock - invoices';")
     return str(soup)

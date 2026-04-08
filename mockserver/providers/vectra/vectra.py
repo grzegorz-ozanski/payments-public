@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup, Tag
 from flask import Blueprint, redirect, request, url_for
 from werkzeug.wrappers import Response
 
-from mockserver.providers.common import MockPageParams, provider_mock_data
+from mockserver.providers.common import MockPageParams, provider_mock_data, append_helper_script, clone_soup
 
 BASE_PATH = "/vectra"
 LOGIN_PATH = f"{BASE_PATH}/"
@@ -98,11 +98,6 @@ def vectra_asset(_asset_path: str) -> Response:
     return Response("", mimetype="application/octet-stream")
 
 
-def _clone_soup(source: BeautifulSoup) -> BeautifulSoup:
-    """Return a fresh soup instance to avoid mutating the shared HTML template."""
-    return BeautifulSoup(str(source), "html.parser")
-
-
 def _remove_dynamic_content(soup: BeautifulSoup) -> None:
     """Drop archived scripts and overlays so the mock page stays static."""
     for element in soup.find_all(["script", "iframe", "noscript", "style"]):
@@ -119,15 +114,6 @@ def _remove_dynamic_content(soup: BeautifulSoup) -> None:
     ):
         for element in soup.select(selector):
             element.decompose()
-
-
-def _append_helper_script(soup: BeautifulSoup, script_content: str) -> None:
-    """Append inline JavaScript used to adapt a captured page to mock behavior."""
-    body = soup.body
-    assert body is not None
-    tag = soup.new_tag("script")
-    tag.string = script_content
-    body.append(tag)
 
 
 def _rewrite_asset_paths(soup: BeautifulSoup) -> None:
@@ -201,7 +187,7 @@ def _scenario_total(params: MockPageParams) -> str:
 
 def _render_login_page(*, params: MockPageParams) -> str:
     """Prepare the captured two-stage login page for mock use."""
-    soup = _clone_soup(LOGIN_SOUP)
+    soup = clone_soup(LOGIN_SOUP)
     _remove_dynamic_content(soup)
     _rewrite_asset_paths(soup)
 
@@ -258,7 +244,7 @@ def _render_login_page(*, params: MockPageParams) -> str:
         cookie_button.string = "Rozumiem"
         body.append(cookie_button)
 
-    _append_helper_script(
+    append_helper_script(
         soup,
         """
         document.title = 'Vectra mock - login';
@@ -301,16 +287,19 @@ def _render_login_page(*, params: MockPageParams) -> str:
     )
     return str(soup)
 
-
-def _render_home_page(*, params: MockPageParams) -> str:
-    """Prepare the captured dashboard page with mock payment data."""
-    soup = _clone_soup(HOME_SOUP)
+def _render_base(params: MockPageParams) -> BeautifulSoup:
+    soup = clone_soup(HOME_SOUP)
     _remove_dynamic_content(soup)
     _rewrite_asset_paths(soup)
     _configure_user_menu(soup)
     _configure_location(soup, location=params.location)
     _configure_total(soup, amount=_scenario_total(params))
     _configure_invoices_link(soup, params=params)
+    return soup
+
+def _render_home_page(*, params: MockPageParams) -> str:
+    """Prepare the captured dashboard page with mock payment data."""
+    soup = _render_base(params)
     _remove_invoice_table(soup)
     if params.scenario == "timeout":
         dashboard = soup.select_one("div.main-page.dashboard")
@@ -321,13 +310,7 @@ def _render_home_page(*, params: MockPageParams) -> str:
 
 def _render_invoices_page(*, params: MockPageParams) -> str:
     """Prepare the dashboard page with an unpaid-invoices table."""
-    soup = _clone_soup(HOME_SOUP)
-    _remove_dynamic_content(soup)
-    _rewrite_asset_paths(soup)
-    _configure_user_menu(soup)
-    _configure_location(soup, location=params.location)
-    _configure_total(soup, amount=_scenario_total(params))
-    _configure_invoices_link(soup, params=params)
+    soup = _render_base(params)
     _configure_invoice_table(soup, params=params)
     return str(soup)
 

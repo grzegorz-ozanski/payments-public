@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 
 from bs4 import BeautifulSoup
 from flask import Request
+from werkzeug.wrappers import Response
 
 DEFAULT_MOCK_DATA_CONFIG = Path(__file__).with_name("mock_data.json")
 
@@ -207,3 +208,17 @@ def append_helper_script(soup: BeautifulSoup, script_content: str) -> None:
 def clone_soup(source: BeautifulSoup) -> BeautifulSoup:
     """Return a fresh soup instance to avoid mutating the shared HTML template."""
     return BeautifulSoup(str(source), "html.parser")
+
+
+def format_due_date(unformatted: str) -> str:
+    """ Changes due date format from DD-MM-YYYY to YYYY-MM-DD. """
+    day, month, year = unformatted.split('-')
+    return f'{year}-{month}-{day}'
+
+def provider_asset(asset_path: str) -> Response:
+    """ Return a mock response for an asset URL. """
+    if asset_path.endswith((".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico")):
+        return Response(b"", mimetype="image/png")
+    if asset_path.endswith((".css", ".js", ".json", ".map", ".woff", ".woff2", ".ttf")):
+        return Response("", mimetype="text/plain")
+    return Response("", mimetype="application/octet-stream")
