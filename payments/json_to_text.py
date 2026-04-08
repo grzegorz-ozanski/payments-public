@@ -106,8 +106,9 @@ def main() -> int:
             location = item.get('location', '')
             if args.updated and item.get('status', '') == 'failure':
                 updated_item = updated_data.get_provider_location(provider, location)
-                provider_data['payments'][index] = updated_item
-                item = updated_item
+                if updated_item is not None:
+                    provider_data['payments'][index] = updated_item
+                    item = updated_item
             payments.append(
                 Payment(
                     provider=provider,

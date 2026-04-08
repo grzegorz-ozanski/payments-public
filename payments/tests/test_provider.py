@@ -9,7 +9,7 @@ from _pytest.capture import CaptureFixture
 from selenium.webdriver.common.by import By
 
 from browser import Locator
-from mocks import DummyProvider, MockBrowser
+from payments.tests.mocks import DummyProvider, MockBrowser
 from payments.payments import DueDate, Amount
 from payments.providers.provider import Provider
 

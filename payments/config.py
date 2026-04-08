@@ -216,5 +216,6 @@ def print_available_provider_names(config_path: Path = DEFAULT_PROVIDERS_CONFIG)
     Print configured provider names.
     """
     for provider in _load_providers_config(config_path)['providers']:
-        if isinstance(provider, dict) and isinstance(provider.get('name'), str):
-            print(provider['name'])
+        provider_name = provider.get('name')
+        if isinstance(provider_name, str):
+            print(provider_name)

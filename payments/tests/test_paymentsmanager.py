@@ -2,7 +2,7 @@
     PaymentsManager class unittests
 """
 from browser import BrowserOptions
-from mocks import DummyProvider, MockBrowser
+from payments.tests.mocks import DummyProvider, MockBrowser
 from payments import Payment, PaymentsList, PaymentsManager
 
 
