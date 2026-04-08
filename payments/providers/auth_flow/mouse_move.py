@@ -108,4 +108,4 @@ def move_from_to(browser: Browser,
                   start_coords[0], start_coords[1])
         action.move_by_offset(mouse_x, mouse_y).perform()
         time.sleep(random.uniform(0.01, 0.05))
-    log.trace('Mismatch: (%d, %d)' % (end_coords[0] - start_coords[0], end_coords[1] - start_coords[1]))
+    log.trace('Mismatch: (%d, %d)',  end_coords[0] - start_coords[0], end_coords[1] - start_coords[1])
