@@ -16,7 +16,7 @@ from typing import Sequence
 from str_to_bool import str_to_bool
 
 from payments import providers
-from browser import BrowserOptions, setup_logging
+from browser import BrowserOptions, setup_logging, html_logger
 from payments.config import get_providers_list, print_available_provider_names
 from payments.payments import PaymentsManager, Payment
 from payments.providers.provider import ProviderConfig
@@ -90,6 +90,8 @@ def parse_args() -> Namespace:
                              f'({DebugFlags.BROWSER_PROFILE}: browser profile creation debugging, '
                              f'{DebugFlags.MULTIMEDIA_LOGIN}: Multimedia provider login debugging)'
                              f'{DebugFlags.MULTIMEDIA_PROFILE}: Use persistent profile for Multimedia provider)')
+    parser.add_argument('-H', '--html',
+                        help='Create HTML log')
     parser.add_argument('-j', '--json',
                         help='Write retrieved payments to JSON file (UTF-8)')
     parser.add_argument('-J', '--print-json', default=False, action='store_true',
@@ -129,7 +131,8 @@ def parse_args() -> Namespace:
                 log.error('Unrecognized debug flag: %s', flag)
                 parser.print_help()
                 exit(1)
-
+    if args.html:
+        html_logger(args.html)
     return args
 
 
