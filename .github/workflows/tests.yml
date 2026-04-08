@@ -72,6 +72,7 @@ jobs:
         npm install -g pyright
 
     - name: Run tests with coverage
+      id: coverage
       shell: pwsh
       working-directory: ${{ github.workspace }}
       run: |
@@ -141,6 +142,7 @@ jobs:
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
 
     - name: Connect to Tailnet (ephemeral)
+      if: always() && steps.coverage.outcome == 'success'
       uses: tailscale/github-action@v4
       with:
         oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
@@ -149,11 +151,13 @@ jobs:
         ping: ${{ env.REPORTS_TS_HOST }}
 
     - name: Start ssh-agent
+      if: always() && steps.coverage.outcome == 'success'
       uses: webfactory/ssh-agent@v0.9.0
       with:
         ssh-private-key: ${{ secrets.REPORTS_SSH_KEY }}
 
     - name: Upload coverage archive via SFTP
+      if: always() && steps.coverage.outcome == 'success'
       shell: bash
       env:
         SFTP_HOST: ${{ secrets.REPORTS_TS_HOST_IP }}
@@ -173,7 +177,7 @@ jobs:
         EOF
 
     - name: "[SKIP REASON] Update coverage badge in README"
-      if: github.ref != env.MASTER_BRANCH
+      if: always() && steps.coverage.outcome == 'success' && github.ref != env.MASTER_BRANCH
       shell: pwsh
       run: |-
         $msg = "::notice ::Skipping 'Update coverage badge in README' step " +
@@ -181,7 +185,7 @@ jobs:
         echo $msg
 
     - name: Update coverage badge in README
-      if: github.ref == env.MASTER_BRANCH
+      if: always() && steps.coverage.outcome == 'success' && github.ref == env.MASTER_BRANCH
       shell: pwsh
       run: |
         $lines = Get-Content ${env:COVERAGE_REPORT_FILE} 
@@ -209,7 +213,7 @@ jobs:
         (Get-Content ${env:README_PATH}) -replace $badgePattern, $newBadge | Set-Content ${env:README_PATH}
 
     - name: "[SKIP REASON] Commit updated README"
-      if: github.ref != env.MASTER_BRANCH
+      if: always() && steps.coverage.outcome == 'success' && github.ref != env.MASTER_BRANCH
       shell: pwsh
       run: |-
         $msg = "::notice ::Skipping 'Commit updated README' step " +
@@ -217,7 +221,7 @@ jobs:
         echo $msg
 
     - name: Commit updated README
-      if: github.ref == env.MASTER_BRANCH
+      if: always() && steps.coverage.outcome == 'success' && github.ref == env.MASTER_BRANCH
       working-directory: payments
       shell: pwsh
       run: |
