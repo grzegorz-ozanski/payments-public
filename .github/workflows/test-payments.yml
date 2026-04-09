@@ -96,6 +96,8 @@ jobs:
     - name: Run payments against mock server
       shell: pwsh
       working-directory: ${{ github.workspace }}
+      env:
+        PYTHONUTF8: "1"
       run: |
         $workspaceRoot = Resolve-Path (Get-Location)
         $stdout = Join-Path (Get-Location) "payments/${env:MOCKSERVER_LOG}"
@@ -198,8 +200,7 @@ jobs:
           -ResultJson ${env:SCRIPT_JSON}
 
     - name: Fail when mock output changed
-#      if: ${{ steps.compare.outputs.status == 'changed' }}
-      if: false
+      if: ${{ steps.compare.outputs.status == 'changed' }}
       shell: pwsh
       run: |
         throw "Mock payments output differs from ${env:REFERENCE_OUTPUT}."
