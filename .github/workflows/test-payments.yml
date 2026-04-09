@@ -146,7 +146,7 @@ jobs:
 
           Push-Location payments
           try {
-            uv run --package payments payments -v -t -o ${env:SCRIPT_OUTPUT} -j ${env:SCRIPT_JSON}
+            uv run --package payments payments -v -t -o ${env:SCRIPT_OUTPUT} -j ${env:SCRIPT_JSON} -H ${env:SCRIPT_HTML}
           } finally {
             Pop-Location
           }
@@ -166,14 +166,6 @@ jobs:
             }
           }
         }
-
-    - name: Generate HTML output
-      continue-on-error: true
-      shell: pwsh
-      run: |
-        python payments/html_output.py -o ${{ env.SCRIPT_OUTPUT }} -l ${{ env.BROWSER_LOG_FILENAME }} -H ${{ env.SCRIPT_HTML }} -n
-        (Get-Content -Path ${{ env.SCRIPT_HTML }} -Raw).TrimEnd() + "`n`n" | Out-File -FilePath ${env:GITHUB_STEP_SUMMARY} -Append
-
 
     - name: Print mock server logs on failure
       if: failure()
