@@ -69,19 +69,16 @@ jobs:
         path: browser
 
     - name: Set up Python
-      if: false
       uses: actions/setup-python@v5
       with:
         python-version: ${{ inputs.python_version }}
 
     - name: Set up uv
-      if: false
       uses: astral-sh/setup-uv@v5
       with:
         enable-cache: true
 
     - name: Create temporary uv workspace
-      if: false
       shell: pwsh
       working-directory: ${{ github.workspace }}
       run: |
@@ -91,14 +88,12 @@ jobs:
         '@ | Set-Content -Path pyproject.toml -Encoding utf8NoBOM
 
     - name: Install dependencies with uv
-      if: false
       shell: pwsh
       working-directory: ${{ github.workspace }}
       run: |
         uv sync --package payments --group dev
 
     - name: Run payments against mock server
-      if: false
       shell: pwsh
       working-directory: ${{ github.workspace }}
       env:
@@ -193,7 +188,6 @@ jobs:
         }
 
     - name: Compare script output with mock reference
-      if: false
       id: compare
       shell: pwsh
       run: |
@@ -206,8 +200,7 @@ jobs:
           -ResultJson ${env:SCRIPT_JSON}
 
     - name: Fail when mock output changed
-      if: false
-#      if: ${{ steps.compare.outputs.status == 'changed' }}
+      if: ${{ steps.compare.outputs.status == 'changed' }}
       shell: pwsh
       run: |
         throw "Mock payments output differs from ${env:REFERENCE_OUTPUT}."
@@ -280,15 +273,14 @@ jobs:
           $env:MOCKSERVER_REQUEST_LOG,
           $env:SCRIPT_JSON,
           $env:SCRIPT_OUTPUT,
-          $env:SCRIPT_HTML,
-          "../browser/browser/log.py"
+          $env:SCRIPT_HTML
         )
         foreach ($path in $extraPaths) {
           if (Test-Path $path) {
             $artifactPaths += $path
           }
         }
-        ls ..
+
         if ($artifactPaths.Count -eq 0) {
           Write-Host "No mock artifacts found for SFTP upload."
           exit 0
