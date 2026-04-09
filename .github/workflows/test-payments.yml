@@ -288,7 +288,7 @@ jobs:
             $artifactPaths += $path
           }
         }
-
+        ls
         if ($artifactPaths.Count -eq 0) {
           Write-Host "No mock artifacts found for SFTP upload."
           exit 0
