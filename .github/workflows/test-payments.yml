@@ -69,16 +69,19 @@ jobs:
         path: browser
 
     - name: Set up Python
+      if: false
       uses: actions/setup-python@v5
       with:
         python-version: ${{ inputs.python_version }}
 
     - name: Set up uv
+      if: false
       uses: astral-sh/setup-uv@v5
       with:
         enable-cache: true
 
     - name: Create temporary uv workspace
+      if: false
       shell: pwsh
       working-directory: ${{ github.workspace }}
       run: |
@@ -88,6 +91,7 @@ jobs:
         '@ | Set-Content -Path pyproject.toml -Encoding utf8NoBOM
 
     - name: Install dependencies with uv
+      if: false
       shell: pwsh
       working-directory: ${{ github.workspace }}
       run: |
@@ -277,7 +281,7 @@ jobs:
           $env:SCRIPT_JSON,
           $env:SCRIPT_OUTPUT,
           $env:SCRIPT_HTML,
-          browser/browser/log.py
+          "browser/browser/log.py"
         )
         foreach ($path in $extraPaths) {
           if (Test-Path $path) {
