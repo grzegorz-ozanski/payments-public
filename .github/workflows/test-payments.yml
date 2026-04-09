@@ -281,7 +281,7 @@ jobs:
           $env:SCRIPT_JSON,
           $env:SCRIPT_OUTPUT,
           $env:SCRIPT_HTML,
-          "browser/browser/log.py"
+          "../browser/browser/log.py"
         )
         foreach ($path in $extraPaths) {
           if (Test-Path $path) {
