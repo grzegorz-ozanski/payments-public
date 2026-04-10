@@ -335,7 +335,8 @@ jobs:
           '-t',
           '-o', $scriptOutput,
           '--persistent-profile-dir', "${{inputs.browser_profile_dir}}",
-          '-j', $scriptJson
+          '-j', $scriptJson,
+          '-H', ${{ env.SCRIPT_HTML }}
         )
         if ($providers) {
           $args += @('-p', $providers)
@@ -351,12 +352,6 @@ jobs:
           -u ${env:RERUN_SCRIPT_JSON} `
           -o ${env:SCRIPT_OUTPUT} `
           -j ${env:SCRIPT_JSON}
-
-    - name: Generate HTML output
-      continue-on-error: true
-      shell: pwsh
-      run: |
-        python payments/html_output.py -o ${env:SCRIPT_OUTPUT} -l ${{ env.BROWSER_LOG_FILENAME }} -H ${{ env.SCRIPT_HTML }} -n
 
     - name: Compare script output with reference
       id: compare
@@ -472,7 +467,7 @@ jobs:
         REMOTE_DIR: upload/logs
         COMPARE_STATUS: ${{ steps.compare.outputs.status }}
       run: |
-        $artifactPaths = @()
+        $artifactPaths = @(${{ env.SCRIPT_HTML }})
         
         $errDir = "error"
         $errLogs = "error-logs.zip"
