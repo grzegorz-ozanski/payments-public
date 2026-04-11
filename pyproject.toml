@@ -15,7 +15,7 @@ payments = "payments.main:main"
 mockserver = "mockserver.app:main"
 
 [tool.uv.sources]
-browser = { workspace = true }
+browser = { path = "../../browser", editable = true }
 
 [dependency-groups]
 dev = [
