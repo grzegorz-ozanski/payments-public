@@ -11,6 +11,7 @@ import sys
 from argparse import Namespace
 from enum import StrEnum
 from functools import cache
+from pathlib import Path
 from typing import Sequence
 
 from str_to_bool import str_to_bool
@@ -179,12 +180,12 @@ def main() -> int:
         """
         Browser options factory
         """
-        return BrowserOptions(__file__,
-                              headless,
+        return BrowserOptions(headless,
                               args.trace,
-                              args.chrome_path,
-                              persistent_profile,
                               args.persistent_profile_dir,
+                              persistent_profile,
+                              chromedriver_path=str(Path(__file__).parent),
+                              chrome_path=args.chrome_path,
                               renderer_timeout=30)
 
     if args.trace and not verbose:
