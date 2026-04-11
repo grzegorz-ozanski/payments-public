@@ -247,7 +247,7 @@ class Provider:
                     browser.safe_click_page_element(overlay_button)
                     browser.wait_for_page_element_disappear(overlay_button, 2)
                 except TimeoutException:
-                    log.debug('Timeout expired waiting for button %s to become clickable!', overlay_button)
+                    log.debug('Timeout expired waiting for button %s to disappear!', overlay_button)
 
     def _default_payments(self, message: str = '') -> list[Payment]:
         return [Payment(self.name,
