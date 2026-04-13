@@ -67,6 +67,7 @@ jobs:
       PREVIOUS_SCRIPT_JSON:    previous_script_output.json
       SCRIPT_OUTPUT:           ${{ inputs.debug_workflow && format('{0}/testdata/test_output.txt', github.workspace) || 'script_output.txt' }}
       SCRIPT_HTML:             script_output.html
+      SCRIPT_SUMMARY_HTML:     script_summary.html
       SCRIPT_JSON:             script_output.json
       STATUS_FILE:             ${{ github.workspace }}/testdata/last-status.txt
       TEST_DATA:               ${{ github.workspace }}/testdata
@@ -353,6 +354,13 @@ jobs:
           -o ${env:SCRIPT_OUTPUT} `
           -j ${env:SCRIPT_JSON}
 
+
+    - name: Generate HTML output
+      continue-on-error: true
+      shell: pwsh
+      run: |
+        python payments/html_output.py -o ${env:SCRIPT_OUTPUT} -l ${{ env.BROWSER_LOG_FILENAME }} -H ${{ env.SCRIPT_SUMMARY_HTML }} -n
+
     - name: Compare script output with reference
       id: compare
       shell: pwsh
@@ -400,7 +408,7 @@ jobs:
         pwsh -File ${env:STATUS_SCRIPT} `
         "${{ steps.readstatus.outputs.previous }}" `
         "${{ steps.compare.outputs.status }}" `
-        ${env:SCRIPT_HTML} `
+        ${env:SCRIPT_SUMMARY_HTML} `
         ${env:DIFF_FILE} `
         ${env:GITHUB_OUTPUT} `
         ${env:GITHUB_STEP_SUMMARY}
