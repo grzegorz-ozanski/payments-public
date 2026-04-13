@@ -36,6 +36,22 @@ jobs:
         path: browser
         token: ${{ secrets.BROWSER_REPO_TOKEN }}
 
+    - name: Create browser path expected by payments
+      shell: pwsh
+      working-directory: ${{ github.workspace }}
+      run: |
+        $workspaceRoot = Resolve-Path (Get-Location)
+        $browserTarget = Join-Path $workspaceRoot "browser"
+        $browserCompat = Join-Path (Split-Path $workspaceRoot -Parent) "browser"
+
+        if (-not (Test-Path $browserCompat)) {
+          if ($IsWindows) {
+            cmd /c "mklink /J `"$browserCompat`" `"$browserTarget`"" | Out-Null
+          } else {
+            New-Item -ItemType SymbolicLink -Path $browserCompat -Target $browserTarget | Out-Null
+          }
+        }
+
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
@@ -51,18 +67,9 @@ jobs:
       with:
         node-version: 'lts/*'
 
-    - name: Create temporary uv workspace
-      shell: pwsh
-      working-directory: ${{ github.workspace }}
-      run: |
-        @'
-        [tool.uv.workspace]
-        members = ["browser", "payments"]
-        '@ | Set-Content -Path pyproject.toml -Encoding utf8NoBOM
-
     - name: Install dependencies with uv
       shell: pwsh
-      working-directory: ${{ github.workspace }}
+      working-directory: ${{ github.workspace }}/payments
       run: |
         uv sync --all-packages --group dev
 
