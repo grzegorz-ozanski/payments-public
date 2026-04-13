@@ -81,7 +81,7 @@ jobs:
     - name: Run tests with coverage
       id: coverage
       shell: pwsh
-      working-directory: ${{ github.workspace }}
+      working-directory: ${{ github.workspace }}/payments
       run: |
         uv run --package payments coverage run --source=payments/payments -m pytest payments/payments/tests
         uv run --package payments coverage report > ${env:COVERAGE_REPORT_FILE}
@@ -91,6 +91,7 @@ jobs:
     - name: Prepare HTML payments coverage report for upload
       if: always()
       shell: bash
+      working-directory: ${{ github.workspace }}/payments
       run: |
         mkdir -p payments/coverage
         rm -rf htmlcov/__pycache__
@@ -99,6 +100,7 @@ jobs:
     - name: Archive HTML coverage report
       if: always()
       shell: pwsh
+      working-directory: ${{ github.workspace }}/payments
       run: |
         Compress-Archive -Path payments -DestinationPath ${env:COVERAGE_ARCHIVE}
 
@@ -114,7 +116,7 @@ jobs:
     - name: Add mypy results to summary
       if: always()
       shell: pwsh
-      working-directory: ${{ github.workspace }}
+      working-directory: ${{ github.workspace }}/payments
       run: |
         echo '### ✅ Static Analysis Summary' >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
@@ -124,7 +126,7 @@ jobs:
     - name: Add pyright payments results to summary
       if: always()
       shell: pwsh
-      working-directory: ${{ github.workspace }}
+      working-directory: ${{ github.workspace }}/payments
       run: |
         echo '### ✅ Pyright Summary' >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
@@ -133,7 +135,7 @@ jobs:
     - name: Add pyright browser results to summary
       if: always()
       shell: pwsh
-      working-directory: ${{ github.workspace }}
+      working-directory: ${{ github.workspace }}/payments
       run: |
         pyright browser --pythonpath .venv/bin/python >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
@@ -141,7 +143,7 @@ jobs:
     - name: Add ruff results to summary
       if: always()
       shell: pwsh
-      working-directory: ${{ github.workspace }}
+      working-directory: ${{ github.workspace }}/payments
       run: |
         echo '### ✅ Ruff Summary' >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
@@ -170,7 +172,7 @@ jobs:
         SFTP_HOST: ${{ secrets.REPORTS_TS_HOST_IP }}
         SFTP_PORT: ${{ secrets.REPORTS_TS_PORT }}   # np. 22
         SFTP_USER: ${{ secrets.REPORTS_USER }}   # np. uploader
-
+      working-directory: ${{ github.workspace }}/payments
       run: |
         set -euo pipefail
 
@@ -194,6 +196,7 @@ jobs:
     - name: Update coverage badge in README
       if: always() && steps.coverage.outcome == 'success' && github.ref == env.MASTER_BRANCH
       shell: pwsh
+      working-directory: ${{ github.workspace }}/payments
       run: |
         $lines = Get-Content ${env:COVERAGE_REPORT_FILE} 
         $totalLine = $lines | Where-Object { $_ -match '^TOTAL\s' }
