@@ -336,7 +336,7 @@ jobs:
           '-o', $scriptOutput,
           '--persistent-profile-dir', "${{inputs.browser_profile_dir}}",
           '-j', $scriptJson,
-          '-H', ${{ env.SCRIPT_HTML }}
+          '-H', "${{ env.SCRIPT_HTML }}"
         )
         if ($providers) {
           $args += @('-p', $providers)
