@@ -68,6 +68,22 @@ jobs:
         repository: grzegorz-ozanski/browser
         path: browser
 
+    - name: Create browser path expected by payments
+      shell: pwsh
+      working-directory: ${{ github.workspace }}
+      run: |
+        $workspaceRoot = Resolve-Path (Get-Location)
+        $browserTarget = Join-Path $workspaceRoot "browser"
+        $browserCompat = Join-Path (Split-Path $workspaceRoot -Parent) "browser"
+
+        if (-not (Test-Path $browserCompat)) {
+          if ($IsWindows) {
+            cmd /c "mklink /J `"$browserCompat`" `"$browserTarget`"" | Out-Null
+          } else {
+            New-Item -ItemType SymbolicLink -Path $browserCompat -Target $browserTarget | Out-Null
+          }
+        }
+
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
