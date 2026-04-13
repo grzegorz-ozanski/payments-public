@@ -54,7 +54,7 @@ class MockBrowser(Browser):
     """Simplified mock of the Browser interface."""
 
     def __init__(self, *_: Any, **__: Any) -> None:
-        self.options = BrowserOptions('', True, False, '')
+        self.options = BrowserOptions(headless=True)
         self.user_data_dir = None
         # library variable: out of scope
         self.session_id = 'testsession'  # type: ignore[assignment]

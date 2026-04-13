@@ -15,7 +15,8 @@ def test_collect_payments_combines_results() -> None:
                  DummyProvider('p2', ('L2',), [payments[1]])]
 
     mgr = PaymentsManager(providers)
-    result = str(mgr.collect(lambda: BrowserOptions(__file__, False, False, ''),
+
+    result = str(mgr.collect(lambda: BrowserOptions(headless=True),
                              MockBrowser))
     assert 'p1' in result
     assert 'p2' in result
