@@ -79,6 +79,7 @@ jobs:
         enable-cache: true
 
     - name: Create temporary uv workspace
+      if: false
       shell: pwsh
       working-directory: ${{ github.workspace }}
       run: |
