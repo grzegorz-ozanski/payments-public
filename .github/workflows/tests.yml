@@ -6,7 +6,7 @@ on:
   pull_request:
 
 env:
-  COVERAGE_REPORT_FILE: payments/coverage.txt
+  COVERAGE_REPORT_FILE: coverage.txt
   GIT_PUSH_SCRIPT: .github/scripts/git-push.ps1
   GH_ACTIONS_EMAIL: "github-actions@github.com"
   GH_ACTIONS_USER_NAME: "github-actions"
@@ -71,7 +71,7 @@ jobs:
       shell: pwsh
       working-directory: ${{ github.workspace }}/payments
       run: |
-        uv sync --all-packages --group dev
+        uv sync --group dev
 
     - name: Install Pyright
       shell: pwsh
@@ -83,10 +83,10 @@ jobs:
       shell: pwsh
       working-directory: ${{ github.workspace }}/payments
       run: |
-        uv run --package payments coverage run --source=payments/payments -m pytest payments/payments/tests
-        uv run --package payments coverage report > ${env:COVERAGE_REPORT_FILE}
-        uv run --package payments coverage html
-        uv run --package payments coverage report
+        uv run coverage run --source=payments -m pytest payments/tests
+        uv run coverage report > ${env:COVERAGE_REPORT_FILE}
+        uv run coverage html
+        uv run coverage report
 
     - name: Prepare HTML payments coverage report for upload
       if: always()
@@ -107,6 +107,7 @@ jobs:
     - name: Add coverage report to summary
       if: always()
       shell: pwsh
+      working-directory: ${{ github.workspace }}/payments
       run: |
         echo '### 🧪 Test Coverage Summary' >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
@@ -120,7 +121,7 @@ jobs:
       run: |
         echo '### ✅ Static Analysis Summary' >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
-        uv run --package payments mypy payments browser --strict --ignore-missing-imports >> ${env:GITHUB_STEP_SUMMARY}
+        uv run mypy . --strict --ignore-missing-imports >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
 
     - name: Add pyright payments results to summary
@@ -135,9 +136,9 @@ jobs:
     - name: Add pyright browser results to summary
       if: always()
       shell: pwsh
-      working-directory: ${{ github.workspace }}/payments
+      working-directory: ${{ github.workspace }}/browser
       run: |
-        pyright browser --pythonpath .venv/bin/python >> ${env:GITHUB_STEP_SUMMARY}
+        pyright browser --pythonpath ../payments/.venv/bin/python >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
 
     - name: Add ruff results to summary
@@ -147,7 +148,7 @@ jobs:
       run: |
         echo '### ✅ Ruff Summary' >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
-        uv run --package payments ruff check payments browser >> ${env:GITHUB_STEP_SUMMARY}
+        uv run ruff check payments ../browser/browser >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
 
     - name: Connect to Tailnet (ephemeral)
