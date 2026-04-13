@@ -119,19 +119,10 @@ jobs:
       shell: pwsh
       working-directory: ${{ github.workspace }}/payments
       run: |
-        $cwd = Get-Location
-        $browserPath = Resolve-Path ../../browser -ErrorAction SilentlyContinue
         $mypyOutput = Join-Path $env:RUNNER_TEMP "mypy-summary.txt"
 
         echo '### ✅ Static Analysis Summary' >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
-
-        "cwd: $cwd" | Tee-Object -FilePath $mypyOutput -Append | Out-Host
-        "browser_path: $browserPath" | Tee-Object -FilePath $mypyOutput -Append | Out-Host
-        if (-not $browserPath) {
-          "browser_path_missing: ../../browser" | Tee-Object -FilePath $mypyOutput -Append | Out-Host
-        }
-
         uv run mypy . --strict --ignore-missing-imports 2>&1 |
           Tee-Object -FilePath $mypyOutput -Append | Out-Host
         $mypyExit = $LASTEXITCODE
