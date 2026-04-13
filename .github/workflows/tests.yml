@@ -11,7 +11,7 @@ env:
   GH_ACTIONS_EMAIL: "github-actions@github.com"
   GH_ACTIONS_USER_NAME: "github-actions"
   MASTER_BRANCH: refs/heads/master
-  README_PATH: payments/README.md
+  README_PATH: README.md
   REMOTE_DIR: upload/incoming
   COVERAGE_ARCHIVE: coverage.zip
 
@@ -119,10 +119,27 @@ jobs:
       shell: pwsh
       working-directory: ${{ github.workspace }}/payments
       run: |
+        $cwd = Get-Location
+        $browserPath = Resolve-Path ../../browser -ErrorAction SilentlyContinue
+        $mypyOutput = Join-Path $env:RUNNER_TEMP "mypy-summary.txt"
+
         echo '### ✅ Static Analysis Summary' >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
-        uv run mypy . --strict --ignore-missing-imports >> ${env:GITHUB_STEP_SUMMARY}
+
+        "cwd: $cwd" | Tee-Object -FilePath $mypyOutput -Append | Out-Host
+        "browser_path: $browserPath" | Tee-Object -FilePath $mypyOutput -Append | Out-Host
+        if (-not $browserPath) {
+          "browser_path_missing: ../../browser" | Tee-Object -FilePath $mypyOutput -Append | Out-Host
+        }
+
+        uv run mypy . --strict --ignore-missing-imports 2>&1 |
+          Tee-Object -FilePath $mypyOutput -Append | Out-Host
+        $mypyExit = $LASTEXITCODE
+        Get-Content $mypyOutput >> ${env:GITHUB_STEP_SUMMARY}
         echo '```' >> ${env:GITHUB_STEP_SUMMARY}
+        if ($mypyExit -ne 0) {
+          Write-Host "mypy reported issues (exit code $mypyExit); summary written."
+        }
 
     - name: Add pyright payments results to summary
       if: always()
