@@ -78,21 +78,11 @@ jobs:
       with:
         enable-cache: true
 
-    - name: Create temporary uv workspace
-      if: false
-      shell: pwsh
-      working-directory: ${{ github.workspace }}
-      run: |
-        @'
-        [tool.uv.workspace]
-        members = ["browser", "payments"]
-        '@ | Set-Content -Path pyproject.toml -Encoding utf8NoBOM
-
     - name: Install dependencies with uv
       shell: pwsh
-      working-directory: ${{ github.workspace }}
+      working-directory: ${{ github.workspace }}/payments
       run: |
-        uv sync --package payments --group dev
+        uv sync --group dev
 
     - name: Run payments against mock server
       shell: pwsh
@@ -108,8 +98,8 @@ jobs:
         $env:MOCKSERVER_REQUEST_LOG = $requestLog
 
         $process = Start-Process -FilePath $uvPath `
-          -ArgumentList @('run', '--package', 'payments', 'python', '-m', 'mockserver.app') `
-          -WorkingDirectory $workspaceRoot `
+          -ArgumentList @('run', 'python', '-m', 'mockserver.app') `
+          -WorkingDirectory (Join-Path $workspaceRoot 'payments') `
           -RedirectStandardOutput $stdout `
           -RedirectStandardError $stderr `
           -PassThru
@@ -149,7 +139,7 @@ jobs:
 
           Push-Location payments
           try {
-            uv run --package payments payments -v -t -o ${env:SCRIPT_OUTPUT} -j ${env:SCRIPT_JSON} -H ${env:SCRIPT_HTML}
+            uv run payments -v -t -o ${env:SCRIPT_OUTPUT} -j ${env:SCRIPT_JSON} -H ${env:SCRIPT_HTML}
           } finally {
             Pop-Location
           }
