@@ -467,7 +467,7 @@ jobs:
         REMOTE_DIR: upload/logs
         COMPARE_STATUS: ${{ steps.compare.outputs.status }}
       run: |
-        $artifactPaths = @(${{ env.SCRIPT_HTML }})
+        $artifactPaths = @("${{ env.SCRIPT_HTML }}")
         
         $errDir = "error"
         $errLogs = "error-logs.zip"
