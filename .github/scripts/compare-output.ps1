@@ -92,13 +92,6 @@ function Compare-Lines {
         Right  = ""
         IsEqual = $false
     }
-    function Test-TodayDueDate {
-      param (
-        [Parameter(Mandatory = $true)][string]$DueDate
-      )
-
-      return $DueDate -eq (Get-Date -Format "dd-MM-yyyy") -or $DueDate -eq '{{TODAY}}'
-    }
     $pattern = '^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)(?:\s+(.*))?$'
     $leftMatch = [regex]::Match($Left, $pattern)
     $rightMatch = [regex]::Match($Right, $pattern)
@@ -122,7 +115,8 @@ function Compare-Lines {
       }
       if ($i -eq 4) {
         $leftAmount = $leftMatch.Groups[2].Value
-        if ($leftAmount -eq '0,00' -and (Test-TodayDueDate $rval)) {
+        $rightAmount = $rightMatch.Groups[2].Value
+        if ($leftAmount -eq '0,00' -and $rightAmount -eq '0,00') {
           continue
         }
       }
