@@ -49,6 +49,27 @@ def test_compare_output_treats_zero_amount_due_date_as_today(tmp_path: Path) -> 
     assert "No changes." in result.stdout
 
 
+def test_compare_output_ignores_any_due_date_for_zero_amount(tmp_path: Path) -> None:
+    actual = tmp_path / "actual.txt"
+    expected = tmp_path / "expected.txt"
+    result_json = tmp_path / "result.json"
+
+    actual.write_text(
+        "energa     0,00    Bryla     24-03-2026\nmultimedia 90,00   Hodowlana 31-03-2026\n",
+        encoding="utf-8",
+    )
+    expected.write_text(
+        "energa     0,00    Bryla     13-03-2026\nmultimedia 90,00   Hodowlana 31-03-2026\n",
+        encoding="utf-8",
+    )
+    result_json.write_text('{"energa":{"payments":[{"status":"success"}]}}', encoding="utf-8")
+
+    result = run_compare(actual, expected, result_json)
+
+    assert result.returncode == 0
+    assert "No changes." in result.stdout
+
+
 def test_compare_output_keeps_non_zero_amount_due_date_strict(tmp_path: Path) -> None:
     today = subprocess.run(
         ["pwsh", "-NoProfile", "-Command", "Get-Date -Format 'dd-MM-yyyy'"],
