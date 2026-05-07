@@ -106,7 +106,7 @@ class Pgnig(Provider):
             log.debug('Iterating over unpaid invoices...')
             columns = invoice.find_page_elements(INVOICE_COLUMN)
             log.debug('Adding payment...')
-            value = columns[3].text.split('\n')[1]
+            value = columns[3].text.split('\n')[-1]
             payments_dict[columns[2].text] = payments_dict.get(columns[2].text, 0) + float(Amount(value))
 
         payments = [Payment(self.name, location, date, amount) for date, amount in payments_dict.items()]
