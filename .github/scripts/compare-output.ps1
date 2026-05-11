@@ -132,6 +132,104 @@ function Compare-Lines {
     return $result
 }
 
+function Get-LineProvider {
+  param (
+    [Parameter(Position=0)]
+    [AllowNull()]
+    [AllowEmptyString()]
+    [string]$Line
+  )
+
+  if ($null -eq $Line) {
+    return ""
+  }
+
+  $pattern = '^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)(?:\s+(.*))?$'
+  $match = [regex]::Match($Line, $pattern)
+  if ($match.Success) {
+    return $match.Groups[1].Value
+  }
+
+  return ""
+}
+
+function Get-ComparisonOperations {
+  param (
+    [Parameter(Mandatory = $true, Position=0)]
+    [string[]]$ExpectedLines,
+    [Parameter(Mandatory = $true, Position=1)]
+    [string[]]$ActualLines,
+    [Parameter(Mandatory = $false, Position=2)]
+    [bool]$IgnoreWhitespace = $false
+  )
+
+  $expectedCount = $ExpectedLines.Count
+  $actualCount = $ActualLines.Count
+  $lcs = for ($row = 0; $row -le $expectedCount; $row++) {
+    ,([int[]]::new($actualCount + 1))
+  }
+
+  for ($i = $expectedCount - 1; $i -ge 0; $i--) {
+    for ($j = $actualCount - 1; $j -ge 0; $j--) {
+      $comparison = Compare-Lines $ExpectedLines[$i] $ActualLines[$j] $IgnoreWhitespace
+      if ($comparison.IsEqual) {
+        $lcs[$i][$j] = $lcs[$i + 1][$j + 1] + 1
+      } else {
+        $lcs[$i][$j] = [Math]::Max($lcs[$i + 1][$j], $lcs[$i][$j + 1])
+      }
+    }
+  }
+
+  $operations = New-Object System.Collections.Generic.List[object]
+  $i = 0
+  $j = 0
+
+  while ($i -lt $expectedCount -and $j -lt $actualCount) {
+    $comparison = Compare-Lines $ExpectedLines[$i] $ActualLines[$j] $IgnoreWhitespace
+    if ($comparison.IsEqual) {
+      $operations.Add([PSCustomObject]@{
+        Type = "equal"
+        Line = $ExpectedLines[$i]
+      })
+      $i++
+      $j++
+      continue
+    }
+
+    if ($lcs[$i + 1][$j] -ge $lcs[$i][$j + 1]) {
+      $operations.Add([PSCustomObject]@{
+        Type = "delete"
+        Line = $ExpectedLines[$i]
+      })
+      $i++
+    } else {
+      $operations.Add([PSCustomObject]@{
+        Type = "add"
+        Line = $ActualLines[$j]
+      })
+      $j++
+    }
+  }
+
+  while ($i -lt $expectedCount) {
+    $operations.Add([PSCustomObject]@{
+      Type = "delete"
+      Line = $ExpectedLines[$i]
+    })
+    $i++
+  }
+
+  while ($j -lt $actualCount) {
+    $operations.Add([PSCustomObject]@{
+      Type = "add"
+      Line = $ActualLines[$j]
+    })
+    $j++
+  }
+
+  return $operations
+}
+
 if (-not (Test-Path $Actual)) {
   Write-Host "Actual not found, assuming change"
   Write-Status "changed"
@@ -153,34 +251,28 @@ $_ignore_whitespace = [bool]($_actual -match '<unknown>')
 $_diff = @()
 $_changedProviders = @()
 
-for ($i = 0; $i -lt [Math]::Max($_expected.Count, $_actual.Count); $i++) {
-  $_expLine = if ($i -lt $_expected.Count) { $_expected[$i] } else { $null }
-  $_actLine = if ($i -lt $_actual.Count) { $_actual[$i] } else { $null }
-
-  $result = Compare-Lines $_expLine $_actLine $_ignore_whitespace
-  if ($result.IsEqual) {
-    $_diff += "✔ $_expLine"
-  }
-  elseif ($_expLine -ne $null -and $_actLine -ne $null) {
-    $_diff += "➖ $_expLine"
-    $_diff += "➕ $_actLine"
-    $_changedProviders += $result.Left
-    $_changedProviders += $result.Right
-  }
-  elseif ($_expLine -ne $null) {
-    $_diff += "➖ $_expLine"
-    $_changedProviders += $result.Left
-  }
-  elseif ($_actLine -ne $null) {
-    $_diff += "➕ $_actLine"
-    $_changedProviders += $result.Right
+foreach ($operation in (Get-ComparisonOperations $_expected $_actual $_ignore_whitespace)) {
+  switch ($operation.Type) {
+    "equal" {
+      $_diff += "✔ $($operation.Line)"
+    }
+    "delete" {
+      $_diff += "➖ $($operation.Line)"
+      $_changedProviders += Get-LineProvider $operation.Line
+    }
+    "add" {
+      $_diff += "➕ $($operation.Line)"
+      $_changedProviders += Get-LineProvider $operation.Line
+    }
   }
 }
 
 if ($($_diff -join "") -match "➖|➕") {
   Write-Host "🔍 Differences found:"
   $_diff | Write-Host
-  Update-ResultJsonStatuses $ResultJson $_changedProviders
+  if ($ResultJson) {
+    Update-ResultJsonStatuses $ResultJson $_changedProviders
+  }
   Write-IfExists $_actual $ComparedActual
   Write-IfExists $_expected $ComparedExpected
   Write-IfExists $_diff $Diff
