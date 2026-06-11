@@ -7,6 +7,8 @@ param (
   [Parameter(Position=5                 )][string]$ResultJson
 )
 
+$ErrorActionPreference = 'Stop'
+
 function Write-IfExists {
   param (
     [Parameter(Mandatory = $true, Position=0)]
@@ -156,8 +158,12 @@ function Get-LineProvider {
 function Get-ComparisonOperations {
   param (
     [Parameter(Mandatory = $true, Position=0)]
+    [AllowEmptyCollection()]
+    [AllowEmptyString()]
     [string[]]$ExpectedLines,
     [Parameter(Mandatory = $true, Position=1)]
+    [AllowEmptyCollection()]
+    [AllowEmptyString()]
     [string[]]$ActualLines,
     [Parameter(Mandatory = $false, Position=2)]
     [bool]$IgnoreWhitespace = $false
@@ -230,6 +236,26 @@ function Get-ComparisonOperations {
   return $operations
 }
 
+function Read-NormalizedLines {
+  param (
+    [Parameter(Mandatory = $true, Position=0)]
+    [string]$Path,
+    [Parameter(Mandatory = $true, Position=1)]
+    [string]$Today,
+    [Parameter(Mandatory = $true, Position=2)]
+    [string]$CurrentMonth
+  )
+
+  $lines = Get-Content $Path
+  if ($null -eq $lines) {
+    return @()
+  }
+
+  return @($lines | ForEach-Object {
+    ($_ -replace "{{TODAY}}", $Today) -replace "{{CURRENT MONTH}}", $CurrentMonth
+  })
+}
+
 if (-not (Test-Path $Actual)) {
   Write-Host "Actual not found, assuming change"
   Write-Status "changed"
@@ -244,8 +270,8 @@ if (-not (Test-Path $Expected)) {
 
 $_today = Get-Date -Format "dd-MM-yyyy"
 $_current_month = ($_today -split '-')[1]
-$_actual = ((Get-Content $Actual) -replace "{{TODAY}}", $_today) -replace "{{CURRENT MONTH}}", $_current_month
-$_expected = ((Get-Content $Expected) -replace "{{TODAY}}", $_today) -replace "{{CURRENT MONTH}}", $_current_month
+$_actual = @(Read-NormalizedLines $Actual $_today $_current_month)
+$_expected = @(Read-NormalizedLines $Expected $_today $_current_month)
 $_ignore_whitespace = [bool]($_actual -match '<unknown>')
 
 $_diff = @()
