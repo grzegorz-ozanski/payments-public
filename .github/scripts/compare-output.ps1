@@ -297,7 +297,10 @@ if ($($_diff -join "") -match "➖|➕") {
   Write-Host "🔍 Differences found:"
   $_diff | Write-Host
   if ($ResultJson) {
-    Update-ResultJsonStatuses $ResultJson $_changedProviders
+    $_providersToUpdate = @($_changedProviders | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
+    if ($_providersToUpdate.Count -gt 0) {
+      Update-ResultJsonStatuses -Path $ResultJson -Providers $_providersToUpdate
+    }
   }
   Write-IfExists $_actual $ComparedActual
   Write-IfExists $_expected $ComparedExpected

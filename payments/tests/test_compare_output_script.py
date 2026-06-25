@@ -95,3 +95,28 @@ def test_compare_output_keeps_non_zero_amount_due_date_strict(tmp_path: Path) ->
 
     assert result.returncode == 0
     assert "Differences found:" in result.stdout
+
+
+def test_compare_output_handles_multiline_diff_without_provider_binding_error(tmp_path: Path) -> None:
+    actual = tmp_path / "actual.txt"
+    expected = tmp_path / "expected.txt"
+    result_json = tmp_path / "result.json"
+
+    actual.write_text(
+        'energa     <unknown> Bryla     <unknown> #Message: no such element\n'
+        '  (Session info: chrome=145.0.7632.26)\n'
+        'Stacktrace:\n'
+        '#0 0x123 <unknown>\n',
+        encoding="utf-8",
+    )
+    expected.write_text(
+        "energa     0,00    Bryla     13-03-2026\n",
+        encoding="utf-8",
+    )
+    result_json.write_text('{"energa":{"payments":[{"status":"success"}]}}', encoding="utf-8")
+
+    result = run_compare(actual, expected, result_json)
+
+    assert result.returncode == 0
+    assert "Differences found:" in result.stdout
+    assert "Cannot bind argument to parameter 'Providers'" not in result.stderr
