@@ -28,14 +28,14 @@ DUE_DATE_LABEL = Locator(By.CSS_SELECTOR, f'td[data-headerlabel="{DUE_DATE_LABEL
 DUE_DATE_LABEL_ALT = Locator(By.XPATH, f'//span[contains(text(), "{DUE_DATE_LABEL_TEXT}")]/../..')
 
 DASHBOARD = Locator(By.XPATH, '//a[contains(., "Pulpit konta")]')
-ACCOUNTS_LIST = Locator(By.XPATH, '//span[contains(., "LISTA KONT")]/..')
+ACCOUNTS_LIST = Locator(By.XPATH, '//span[contains(., "Lista kont")]/..')
 
 OVERLAY = Locator(By.CSS_SELECTOR, 'div.popup.center')
 ACCOUNTS_LABEL = Locator(By.CSS_SELECTOR, 'label.radio-button__label')
 OVERLAY_BUTTON = Locator(By.CSS_SELECTOR, 'button.button')
 LOCATION_NAME = Locator(By.CSS_SELECTOR, '.text.es-text.variant-body-bold.mlxs.mrm')
 AMOUNT = Locator(By.CSS_SELECTOR, '.h1.text.es-text.variant-balance')
-ALL_PAID = Locator(By.XPATH, '//form[@novalidate]/div/div/p/strong')
+ALL_PAID = Locator(By.XPATH, '//form[@novalidate]/div/p/strong')
 
 USER_MENU = Locator(By.XPATH, '//button[contains(@class, "hover-submenu")]')
 LOGOUT_BUTTON = Locator(By.XPATH, '//span[contains(text(), "Wyloguj się")]')
@@ -121,6 +121,12 @@ class Energa(Provider):
                     for location in self.locations]
         log.web_trace('accounts-list')
         locations_list_or_none = browser.wait_for_page_elements(ACCOUNTS_LABEL)
+        if not locations_list_or_none:
+            accounts_list = browser.wait_for_page_element(ACCOUNTS_LIST)
+            if accounts_list:
+                browser.click_page_element_using_js(ACCOUNTS_LIST)
+            locations_list_or_none = browser.wait_for_page_elements(
+                ACCOUNTS_LABEL)
         if not locations_list_or_none:
             button = browser.wait_for_page_element(OVERLAY_BUTTON)
             if button:
