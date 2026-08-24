@@ -287,10 +287,17 @@ def _configure_navigation(soup: BeautifulSoup, *, params: MockPageParams, active
     """Point top-level navigation controls at mock views for the selected account."""
     accounts_button = None
     for button in soup.find_all(["button", "a"]):
-        if "LISTA KONT" in " ".join(button.stripped_strings):
+        if "lista kont" in " ".join(button.stripped_strings).casefold():
             accounts_button = button
             break
     if isinstance(accounts_button, Tag):
+        accounts_label = next(
+            (span for span in accounts_button.find_all("span")
+             if "lista kont" in " ".join(span.stripped_strings).casefold()),
+            None,
+        )
+        if isinstance(accounts_label, Tag):
+            accounts_label.string = "Lista kont"
         accounts_button.name = "button"
         accounts_button["type"] = "button"
         accounts_button["data-href"] = params.to_url(ACCOUNTS_PATH)
@@ -399,13 +406,11 @@ def _configure_invoices_table(soup: BeautifulSoup, *, account: dict[str, str], p
 
     if params.scenario == "no_overdue":
         info_box = soup.new_tag("div")
-        row = soup.new_tag("div")
         text = soup.new_tag("p")
         strong = soup.new_tag("strong")
         strong.string = "Wszystkie faktury zostały opłacone"
         text.append(strong)
-        row.append(text)
-        info_box.append(row)
+        info_box.append(text)
         form.clear()
         form.append(info_box)
 
