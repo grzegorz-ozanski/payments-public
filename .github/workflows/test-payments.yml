@@ -90,7 +90,7 @@ jobs:
         python-version: ${{ inputs.python_version }}
 
     - name: Set up uv
-      uses: astral-sh/setup-uv@v5
+      uses: astral-sh/setup-uv@v9
       with:
         enable-cache: true
 
@@ -110,11 +110,19 @@ jobs:
         $stdout = Join-Path (Get-Location) "payments/${env:MOCKSERVER_LOG}"
         $stderr = Join-Path (Get-Location) "payments/${env:MOCKSERVER_ERROR_LOG}"
         $requestLog = $env:MOCKSERVER_REQUEST_LOG
-        $uvPath = (Get-Command uv).Source
         $env:MOCKSERVER_REQUEST_LOG = $requestLog
 
-        $process = Start-Process -FilePath $uvPath `
-          -ArgumentList @('run', 'python', '-m', 'mockserver.app') `
+        if ($IsWindows) {
+          $pythonPath = Join-Path $workspaceRoot 'payments/.venv/Scripts/python.exe'
+        } else {
+          $pythonPath = Join-Path $workspaceRoot 'payments/.venv/bin/python'
+        }
+        if (-not (Test-Path $pythonPath)) {
+          throw "Virtual environment Python not found at '$pythonPath'."
+        }
+
+        $process = Start-Process -FilePath $pythonPath `
+          -ArgumentList @('-m', 'mockserver.app') `
           -WorkingDirectory (Join-Path $workspaceRoot 'payments') `
           -RedirectStandardOutput $stdout `
           -RedirectStandardError $stderr `
@@ -160,6 +168,11 @@ jobs:
             Pop-Location
           }
         } finally {
+          if ($process -and -not $process.HasExited) {
+            Write-Host "Stopping mockserver PID=$($process.Id)"
+            Stop-Process -Id ([int]$process.Id) -Force -ErrorAction SilentlyContinue
+            Wait-Process -Id ([int]$process.Id) -Timeout 10 -ErrorAction SilentlyContinue
+          }
           if ($env:PRINT_LOGS -eq 1) {
             $paths = @($stdout, $stderr, $requestLog)
             foreach ($path in $paths) {
@@ -169,9 +182,6 @@ jobs:
               } else {
                 Write-Host "===== $path (not found) ====="
               }
-            }
-            if ($process -and -not $process.HasExited) {
-              Stop-Process -Id ([int]$process.Id) -Force -ErrorAction SilentlyContinue
             }
           }
         }
