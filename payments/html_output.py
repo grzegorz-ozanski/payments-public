@@ -20,6 +20,9 @@ HTML_FOOTER = '''\
   </body>
 </html>
 '''
+NO_LOGS_MESSAGE = 'No logs available'
+RERUN_NO_LOGS_MESSAGE = 'Provider rerun, but no logs are available'
+PREVIOUS_RUN_MESSAGE = 'Using values from previous run'
 
 
 def parse_log(path: str | Path) -> dict[str, str]:
@@ -110,7 +113,8 @@ def encode(string: str, replace_newline: bool = False) -> str:
 def html_output(log_file: Path | str,
                 output_file: Path | str,
                 html_file: Path | str,
-                add_header: bool = True) -> None:
+                add_header: bool = True,
+                rerun_providers: set[str] | None = None) -> None:
     """
     Generates HTML code of <details>-<summary> tags, where <summary> contains the payment value for the provider,
     and <details> a part of browser's logs relevant for this provider
@@ -119,6 +123,8 @@ def html_output(log_file: Path | str,
     :param html_file: output HTML file
     :param add_header: True if the whole HTML document should be generated,
     False if only the internal <details>-<summary>
+    :param rerun_providers: Providers executed during a partial workflow rerun.
+    When provided, missing logs for all other providers mean that their values came from the previous run.
     """
     log_file_path = Path(log_file)
     html_file_path = Path(html_file)
@@ -130,12 +136,18 @@ def html_output(log_file: Path | str,
         if add_header:
             f.write(HTML_HEADER)
         for provider in output.keys():
+            if rerun_providers is None:
+                missing_logs_message = NO_LOGS_MESSAGE
+            elif provider in rerun_providers:
+                missing_logs_message = RERUN_NO_LOGS_MESSAGE
+            else:
+                missing_logs_message = PREVIOUS_RUN_MESSAGE
             # For proper display in GitHub workflow summary it's essential that
             # <details> tag starts at column 0
             f.write(f'''\
 <details>
     <summary>{encode(output[provider], True)}</summary>
-    <pre>{logs.get(provider, 'Using values from previous run')}</pre>
+    <pre>{logs.get(provider, missing_logs_message)}</pre>
 </details>''')
         if add_header:
             f.write(HTML_FOOTER)
@@ -161,9 +173,15 @@ def parse_args() -> argparse.Namespace:
                         help='payments output file path')
     parser.add_argument('-n', '--no-header', required=False, action='store_true', default=False,
                         help='do not add HTML header (for embedding in GitHub workflow summary)')
+    parser.add_argument('-r', '--rerun-providers', required=False,
+                        help='comma-separated providers executed during a partial rerun')
     return parser.parse_args()
 
 
 if __name__ == '__main__':
     args = parse_args()
-    html_output(args.log_file, args.output_file, args.html_file, not args.no_header)
+    selected_rerun_providers = (
+        {provider.strip() for provider in args.rerun_providers.split(',') if provider.strip()}
+        if args.rerun_providers is not None else None
+    )
+    html_output(args.log_file, args.output_file, args.html_file, not args.no_header, selected_rerun_providers)
