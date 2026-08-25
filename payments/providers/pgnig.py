@@ -39,7 +39,15 @@ class Pgnig(Provider):
                     Locator(By.CLASS_NAME, 'icon-close'),
                     Locator(By.CLASS_NAME, 'icon-close'),
                     Locator(By.CSS_SELECTOR, '.button.expanded.invert-colors'), ]
-        super().__init__(self.get_url(), locations, USER_INPUT, PASSWORD_INPUT, overlay_buttons=overlays)
+        super().__init__(
+            self.get_url(),
+            locations,
+            USER_INPUT,
+            PASSWORD_INPUT,
+            overlay_buttons=overlays,
+            login_success_element=READING_ADDRESS,
+            login_success_timeout=30,
+        )
 
     def get_url(self) -> str:
         return self.service_url(SERVICE_URL)

@@ -2,7 +2,7 @@
     Basic unittests for the provider module.
 """
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 from _pytest.capture import CaptureFixture
@@ -48,6 +48,30 @@ def test_get_location_unknown_logs_error(caplog: pytest.LogCaptureFixture) -> No
         with pytest.raises(RuntimeError):
             provider._get_location('Nieznana')
         assert 'Cannot find location for provider' in caplog.text
+
+
+def test_login_waits_for_explicit_success_element() -> None:
+    """An SPA login is successful only after its confirmation element appears."""
+    success_element = Locator(By.ID, 'dashboard')
+    provider = Provider(
+        url='',
+        locations=(),
+        user_input=Locator(By.ID, 'user'),
+        password_input=Locator(By.ID, 'pass'),
+        login_success_element=success_element,
+        login_success_timeout=30,
+    )
+    browser = MockBrowser()
+    with (patch.object(provider, 'load'),
+          patch.object(provider.login_strategy, 'execute'),
+          patch.object(provider.login_strategy, 'verify', return_value=False) as verify,
+          patch.object(browser, 'wait_for_page_element', return_value=Mock()) as wait_for_success,
+          patch('payments.providers.provider.log.web_trace')):
+        provider.login(browser)
+
+    wait_for_success.assert_called_once_with(success_element, 30)
+    verify.assert_not_called()
+    assert provider.logged_in is True
 
 
 @patch('payments.providers.secrets.core.Secret.get', return_value='dummy')

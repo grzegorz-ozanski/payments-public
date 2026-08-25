@@ -107,6 +107,8 @@ class Provider:
                  needs_clear_user_profile: bool = False,
                  pre_login_delay: int = 0,
                  post_login_delay: int = 0,
+                 login_success_element: Locator | None = None,
+                 login_success_timeout: int = 30,
                  login_strategy: type[BaseLogin] = OneStageLogin):
         """
         :param url: URL of the login page
@@ -119,6 +121,8 @@ class Provider:
         False otherwise
         :param pre_login_delay: Sleep before the login form fill
         :param post_login_delay: Sleep after the login form submitted
+        :param login_success_element: Optional element that confirms a completed login
+        :param login_success_timeout: Maximum time to wait for the login confirmation element
         """
         self.url = url
         self.name = self.__class__.__name__.lower()
@@ -132,6 +136,8 @@ class Provider:
         self.needs_clear_user_profile = needs_clear_user_profile
         self.pre_login_delay = pre_login_delay
         self.post_login_delay = post_login_delay
+        self.login_success_element = login_success_element
+        self.login_success_timeout = login_success_timeout
         self.logged_in = False  # TODO: consider refactoring after all providers have _is_logged_in implemented
         log.debug('Created service "%s" (URL: "%s")', self.name, self.url)
 
@@ -198,9 +204,16 @@ class Provider:
             browser.wait_for_page_load_completed()
             browser.wait_for_page_inactive()
             _sleep_with_message(self.post_login_delay, 'Post-login')
+            if self.login_success_element is not None:
+                log.debug('Waiting for login success element %s...', self.login_success_element)
+                self.logged_in = browser.wait_for_page_element(
+                    self.login_success_element,
+                    self.login_success_timeout,
+                ) is not None
+            else:
+                self.logged_in = self.login_strategy.verify(browser)
             log.web_trace('post-login')
             log.info('Done.')
-            self.logged_in = self.login_strategy.verify(browser)
         except Exception as e:
             if 'Timed out receiving message from renderer' in str(e):
                 # Let the further code decide if the page really failed to load
