@@ -174,6 +174,7 @@ def main() -> int:
     mock_server_url = ProviderConfig.detect_mock_server()
     persistent_profile = not args.clear_profile_on_exit and not mock_server_url
     if mock_server_url:
+        print('⚠️ MOCKSERVER DETECTED — USING MOCK DATA!', file=sys.stderr)
         log.info('Mock server detected at %s, using non-persistent browser profile', mock_server_url)
 
     def browser_options() -> BrowserOptions:

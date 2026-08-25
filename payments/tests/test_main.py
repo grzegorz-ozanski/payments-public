@@ -36,6 +36,7 @@ def setup_args(monkeypatch: MonkeyPatch, output: str = '') -> None:
         print_json=False
     ))
     monkeypatch.setattr(main, 'is_debugger_active', lambda: False)
+    monkeypatch.setattr('payments.main.ProviderConfig.detect_mock_server', lambda: None)
 
 
 def test_parse_args_defaults(monkeypatch: MonkeyPatch) -> None:
@@ -74,6 +75,29 @@ def test_main_prints_output(monkeypatch: MonkeyPatch, capsys: CaptureFixture[str
         main.main()
         out = capsys.readouterr().out
         assert 'TEST_OUTPUT' in out
+
+
+def test_main_prints_mockserver_banner_to_stderr(
+        monkeypatch: MonkeyPatch,
+        capsys: CaptureFixture[str],
+) -> None:
+    """The mock warning is visible without contaminating parseable stdout."""
+    setup_args(monkeypatch)
+    monkeypatch.setattr(
+        'payments.main.ProviderConfig.detect_mock_server',
+        lambda: 'http://127.0.0.1:5000',
+    )
+    with patch('payments.main.PaymentsManager') as mock_mgr_cls:
+        mock_mgr_cls.return_value.collect.return_value = 'TEST_OUTPUT'
+        providers_list = MagicMock()
+        providers_list.__getitem__.return_value = ['provider']
+        monkeypatch.setattr(main, 'get_providers_list', lambda config_path=None: providers_list)
+
+        main.main()
+
+    captured = capsys.readouterr()
+    assert 'MOCKSERVER DETECTED — USING MOCK DATA!' in captured.err
+    assert 'MOCKSERVER DETECTED' not in captured.out
 
 
 def test_main_writes_to_file(monkeypatch: MonkeyPatch) -> None:
