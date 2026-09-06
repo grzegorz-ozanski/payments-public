@@ -17,11 +17,14 @@ USER_INPUT = Locator(By.ID, 'UserName')
 PASSWORD_INPUT = Locator(By.ID, 'Password')
 AMOUNT = Locator(By.XPATH, '//sh-blok/div[2]/div/div/span')
 
-TABLE_XPATH = 'ancestor::div[contains(@class,"sh-card")]/table[contains(@class,"sh-table")]'
+TABLE_XPATH = 'ancestor::div[contains(@class,"sh-card")][1]/table[contains(@class,"sh-table")]'
 MONTHS_TABLE = Locator(By.XPATH, f'//h2[text()="Historia finansowa"]/{TABLE_XPATH}')
 MONTH_TABLE_ROW = Locator(By.CSS_SELECTOR, 'tr.exe')
-PAYMENTS_TABLE = Locator(By.XPATH, f'//h2[contains(text(), "Zapisy finansowe w miesiącu")]/{TABLE_XPATH}')
-PAYMENTS_TABLE_ROW = Locator(By.XPATH, '//tbody/tr')
+PAYMENTS_TABLE = Locator(
+    By.XPATH,
+    f'//h2[contains(text(), "Zapisy finansowe w miesiącu")]/{TABLE_XPATH}',
+)
+PAYMENTS_TABLE_ROW = Locator(By.XPATH, './tbody/tr')
 
 
 class Columns:
