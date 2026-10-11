@@ -17,7 +17,10 @@ param (
 
   # Optional: where to create temp files (default: system temp)
   [Parameter(Mandatory = $false)][string]$TempDir,
-  [Parameter(Mandatory = $false)][string]$SummaryBaseUrl
+  [Parameter(Mandatory = $false)][string]$SummaryBaseUrl,
+
+  # Optional extra arguments passed directly to the OpenSSH SFTP client
+  [Parameter(Mandatory = $false)][string[]]$AdditionalSftpOptions = @()
 )
 
 Set-StrictMode -Version Latest
@@ -79,6 +82,8 @@ $sftpOpts = @(
   '-o', "UserKnownHostsFile=$knownHosts",
   '-i', "$SshKeyPath"
 )
+$sftpOpts += $AdditionalSftpOptions
+
 # Upload via SFTP in batch mode
 $batchFile = Join-Path $TempDir "sftp_batch_$sessionId.txt"
 

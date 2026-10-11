@@ -517,7 +517,18 @@ jobs:
         } else {
           Write-Host "Skipping changed-output upload because compare status is '$env:COMPARE_STATUS'."
         }
-        & ${env:UPLOAD_SCRIPT} `
+
+        $uploadOptions = @{}
+        if ($IsWindows) {
+          # Test AES-CTR and SHA-2 EtM for Windows SSH packet integrity errors.
+          $uploadOptions.AdditionalSftpOptions = @(
+            '-vvv',
+            '-o', 'Ciphers=aes256-ctr',
+            '-o', 'MACs=hmac-sha2-256-etm@openssh.com'
+          )
+        }
+
+        & ${env:UPLOAD_SCRIPT} @uploadOptions `
           -WorkflowName $env:GITHUB_WORKFLOW `
           -RunNumber $env:GITHUB_RUN_NUMBER `
           -JobName $env:GITHUB_JOB `
@@ -548,7 +559,17 @@ jobs:
         }
 
         if (Test-Path ${env:SCRIPT_JSON}) {
-          & ${env:UPLOAD_SCRIPT} `
+          $uploadOptions = @{}
+          if ($IsWindows) {
+            # Test AES-CTR and SHA-2 EtM for Windows SSH packet integrity errors.
+            $uploadOptions.AdditionalSftpOptions = @(
+              '-vvv',
+              '-o', 'Ciphers=aes256-ctr',
+              '-o', 'MACs=hmac-sha2-256-etm@openssh.com'
+            )
+          }
+
+          & ${env:UPLOAD_SCRIPT} @uploadOptions `
             -Artifacts @(${env:SCRIPT_JSON}) `
             -SftpHost $env:SFTP_HOST `
             -SftpPort ([int]$env:SFTP_PORT) `
