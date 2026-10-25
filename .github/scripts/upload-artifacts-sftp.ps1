@@ -20,11 +20,17 @@ param (
   [Parameter(Mandatory = $false)][string]$SummaryBaseUrl,
 
   # Optional extra arguments passed directly to the OpenSSH SFTP client
-  [Parameter(Mandatory = $false)][string[]]$AdditionalSftpOptions = @()
+  [Parameter(Mandatory = $false)][string[]]$AdditionalSftpOptions = @(),
+
+  # Retry SSH connection failures; other SFTP errors fail immediately.
+  [ValidateRange(1, 10)][int]$MaxAttempts = 3,
+  [ValidateRange(0, 300)][int]$RetryDelaySeconds = 5
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+# Inspect native exit codes ourselves, even when the caller enables native errors.
+$PSNativeCommandUseErrorActionPreference = $false
 
 function Sanitize([string]$s) {
   ($s -replace '[^\w\-\.]', '_').ToLower()
@@ -83,6 +89,12 @@ $sftpOpts = @(
   '-i', "$SshKeyPath"
 )
 $sftpOpts += $AdditionalSftpOptions
+# SSH uses the first value for each option, so caller overrides come first.
+$sftpOpts += @(
+  '-o', 'ConnectTimeout=30',
+  '-o', 'ServerAliveInterval=15',
+  '-o', 'ServerAliveCountMax=3'
+)
 
 # Upload via SFTP in batch mode
 $batchFile = Join-Path $TempDir "sftp_batch_$sessionId.txt"
@@ -116,12 +128,29 @@ foreach ($path in $Artifacts) {
 
 $cmds += "bye"
 
-$cmds | Set-Content -Path $batchFile -Encoding ASCII
+try {
+  $cmds | Set-Content -Path $batchFile -Encoding ASCII
 
-Write-Host "Uploading via SFTP to ${SftpUser}@${SftpHost}:${remoteDir}"
-sftp @sftpOpts -b "${batchFile}" "${SftpUser}@${SftpHost}"
-if ($LASTEXITCODE -ne 0) {
-  throw "SFTP upload failed (exit code: $LASTEXITCODE)."
+  Write-Host "Uploading via SFTP to ${SftpUser}@${SftpHost}:${remoteDir}"
+  for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
+    Write-Host "SFTP upload attempt $attempt/$MaxAttempts"
+    sftp @sftpOpts -b "${batchFile}" "${SftpUser}@${SftpHost}"
+    $uploadExitCode = $LASTEXITCODE
+    if ($uploadExitCode -eq 0) { break }
+
+    if ($uploadExitCode -ne 255 -or $attempt -eq $MaxAttempts) {
+      throw "SFTP upload failed on attempt $attempt/$MaxAttempts (exit code: $uploadExitCode)."
+    }
+
+    # Replay ordinary put commands to replace partial files from the start.
+    # Resuming could mix an older remote file with the current local artifact.
+    Write-Warning "SFTP connection failed (exit code: $uploadExitCode). Retrying the upload in $RetryDelaySeconds seconds."
+    Start-Sleep -Seconds $RetryDelaySeconds
+  }
+} finally {
+  # Keep the same host key across attempts, then clean up on success or failure.
+  try { Remove-Item -LiteralPath $batchFile -Force -ErrorAction SilentlyContinue } catch {}
+  try { Remove-Item -LiteralPath $knownHosts -Force -ErrorAction SilentlyContinue } catch {}
 }
 
 Write-Host "Upload OK: $($Artifacts -join ', ')"
@@ -145,8 +174,3 @@ if ($SummaryBaseUrl) {
     Add-SummaryLine "- [$leaf]($url)"
   }
 }
-
-# Cleanup (best-effort)
-try { Remove-Item -Force $batchFile } catch {}
-# known_hosts zostawiamy do temp, ale możesz też usuwać:
-try { Remove-Item -Force $knownHosts } catch {}

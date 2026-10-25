@@ -520,9 +520,11 @@ jobs:
 
         $uploadOptions = @{}
         if ($IsWindows) {
-          # Test AES-CTR and SHA-2 EtM for Windows SSH packet integrity errors.
+          # Test smaller blocks and fewer concurrent requests for Windows SSH integrity errors.
           $uploadOptions.AdditionalSftpOptions = @(
             '-vvv',
+            '-B', '32768',
+            '-R', '1',
             '-o', 'Ciphers=aes256-ctr',
             '-o', 'MACs=hmac-sha2-256-etm@openssh.com'
           )
@@ -561,9 +563,11 @@ jobs:
         if (Test-Path ${env:SCRIPT_JSON}) {
           $uploadOptions = @{}
           if ($IsWindows) {
-            # Test AES-CTR and SHA-2 EtM for Windows SSH packet integrity errors.
+            # Test smaller blocks and fewer concurrent requests for Windows SSH integrity errors.
             $uploadOptions.AdditionalSftpOptions = @(
               '-vvv',
+              '-B', '32768',
+              '-R', '1',
               '-o', 'Ciphers=aes256-ctr',
               '-o', 'MACs=hmac-sha2-256-etm@openssh.com'
             )
