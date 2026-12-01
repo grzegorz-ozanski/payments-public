@@ -26,45 +26,18 @@ class UpdatedData:
             with open(filename, encoding='utf-8') as stream:
                 self.data.append(cast(JsonDict, json.load(stream)))
 
-    def _get_item(self, provider: str, location: str | None = None) -> JsonDict | None:
+    def get_provider(self, provider: str) -> JsonDict | None:
         """
-        Gets the updated data item for the given provider and location.
+        Get the complete updated result for the given provider.
         :param provider: provider name
-        :param location: location
-        :return: JSON item for the given provider and location
+        :return: JSON item for the given provider
         """
         if not self.data:
             self._load()
         for json_data in self.data:
-            if provider_data := json_data.get(provider):
-                if location is None:
-                    # noinspection PyUnnecessaryCast
-                    return cast(JsonDict, provider_data)
-                for item in provider_data.get('payments', []):
-                    if item.get('location', '') == location:
-                        return cast(JsonDict, item)
-        if location is None:
-            return None
-        raise RuntimeError(f'Cannot find updated data for provider {provider}, location {location} '
-                           f'in files {self.names}!')
-
-    def get_provider(self, provider: str) -> JsonDict | None:
-        """
-        Get the updated data the given provider.
-        :param provider: provider name
-        :return: JSON item for the given provider
-        """
-        return self._get_item(provider)
-
-
-    def get_provider_location(self, provider: str, location: str) -> JsonDict | None:
-        """
-        Get the updated data the given provider and location.
-        :param provider: provider name
-        :param location: location name
-        :return: JSON item for the given provider and location
-        """
-        return self._get_item(provider, location)
+            if (provider_data := json_data.get(provider)) is not None:
+                return cast(JsonDict, provider_data)
+        return None
 
 
 def parse_args() -> argparse.Namespace:
@@ -78,7 +51,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('-i', '--input', required=True,
                         help='Input JSON file path')
     parser.add_argument('-u', '--updated', required=False, nargs='+', default=[],
-                        help='Path to the JSON files with updated data')
+                        help='JSON files with complete replacement results for rerun providers')
     parser.add_argument('-o', '--output', required=False,
                         help='Output text file path')
     parser.add_argument('-j', '--json-output', required=False,
@@ -99,20 +72,16 @@ def main() -> int:
     payments: list[Payment] = []
 
     for provider, provider_data in data.items():
-        if updated_provider_data := updated_data.get_provider(provider):
-            provider_data['time'] = updated_provider_data.get('time', provider_data.get('time', ''))
+        if (updated_provider_data := updated_data.get_provider(provider)) is not None:
+            # A rerun fetches the whole provider. Location does not identify an invoice,
+            # and the number of invoices may have changed since the previous run.
+            provider_data.update(updated_provider_data)
 
-        for index, item in enumerate(provider_data.get('payments', [])):
-            location = item.get('location', '')
-            if args.updated and item.get('status', '') == 'failure':
-                updated_item = updated_data.get_provider_location(provider, location)
-                if updated_item is not None:
-                    provider_data['payments'][index] = updated_item
-                    item = updated_item
+        for item in provider_data.get('payments', []):
             payments.append(
                 Payment(
                     provider=provider,
-                    location=location,
+                    location=item.get('location', ''),
                     due_date=item.get('due_date', ''),
                     amount=item.get('amount', ''),
                     comment=item.get('comment', '')

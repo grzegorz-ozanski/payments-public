@@ -347,6 +347,9 @@ jobs:
     - name: Merge rerun JSON and generate text output
       if: ${{ github.run_attempt > 1 && !contains(env.SCRIPT_OUTPUT, 'test_') && steps.rerunproviders.outputs.mode == 'partial' }}
       shell: pwsh
+      env:
+        # A new Python process initializes browser logging and would erase the run's trace.
+        BROWSER_LOG_FILENAME: ''
       run: |
         python -m payments.json_to_text `
           -i ${env:PREVIOUS_SCRIPT_JSON} `
