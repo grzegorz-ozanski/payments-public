@@ -3,20 +3,27 @@
 """
 from __future__ import annotations
 
+import logging
 import re
 from datetime import date, timedelta
 from functools import total_ordering
+from typing import Protocol, runtime_checkable
 
 from dateutil import parser
-from selenium.webdriver.remote.webelement import WebElement
 
-from browser import setup_logging, PageElement
+log = logging.getLogger(__name__)
 
-log = setup_logging(__name__)
 
-AmountT = str | float | WebElement | PageElement
+@runtime_checkable
+class HasText(Protocol):
+    """A source of text such as a cell in a provider's payment table."""
 
-DueDateT = str | date | WebElement | PageElement
+    @property
+    def text(self) -> str: ...
+
+
+AmountT = str | float | HasText
+DueDateT = str | date | HasText
 
 
 @total_ordering
@@ -32,7 +39,7 @@ class Amount:
         Constructor
         :param value: payment value
         """
-        self.value = str(value.text) if isinstance(value, (PageElement, WebElement)) else str(value)
+        self.value = str(value) if isinstance(value, (str, int, float)) else value.text
         self.whole, self.decimal = self._split()
 
     def __iadd__(self, other: Amount) -> Amount:
@@ -146,7 +153,7 @@ class DueDate:
         Constructor
         :param value: either date object or its string representation
         """
-        if isinstance(value, WebElement):
+        if not isinstance(value, (str, date)):
             value = value.text
         if isinstance(value, str):
             if value == '' or any(item in value for item in self._today):

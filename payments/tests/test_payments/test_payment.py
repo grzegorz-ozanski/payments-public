@@ -1,9 +1,10 @@
 """
     Payment class unittests
 """
+from datetime import date
 from unittest.mock import patch, MagicMock
 
-from payments.payments.payment import Payment
+from payments.payments.payment import DueDate, Payment
 
 
 @patch('payments.payments.payment.log.debug')
@@ -15,6 +16,19 @@ def test_payment_initialization(mock_log_debug: MagicMock) -> None:
     assert str(payment.due_date) == '12-10-2023'
     assert str(payment.amount) == '123,45'
     mock_log_debug.assert_called_once()
+
+
+def test_missing_values_are_distinct_from_empty_cells() -> None:
+    class EmptyCell:
+        text = ''
+
+    missing = Payment('opec', 'Home', due_date=None, amount=None)
+    empty = Payment('opec', 'Home', due_date=EmptyCell(), amount=EmptyCell())
+
+    assert missing.amount.is_unknown()
+    assert missing.due_date == DueDate.unknown
+    assert str(empty.amount) == '0,00'
+    assert empty.due_date == date.today()
 
 
 def test_payment_to_padded_string() -> None:

@@ -1,8 +1,7 @@
 """Payments application package."""
-from .payments import Payment, PaymentsList, PaymentsManager
+from .payments import Payment, PaymentsList
 
 __all__ = [
     'Payment',
     'PaymentsList',
-    'PaymentsManager'
 ]

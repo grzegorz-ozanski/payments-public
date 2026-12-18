@@ -2,8 +2,9 @@
     PaymentsManager class unittests
 """
 from browser import BrowserOptions
+from payments import Payment, PaymentsList
+from payments.payments.paymentsmanager import PaymentsManager
 from payments.tests.mocks import DummyProvider, MockBrowser
-from payments import Payment, PaymentsList, PaymentsManager
 
 
 def test_collect_payments_combines_results() -> None:

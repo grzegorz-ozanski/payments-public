@@ -3,13 +3,10 @@
 """
 import argparse
 import json
-import logging
 from typing import Any, TypeAlias, cast
 
 from payments.payments.payment import Payment
 from payments.payments.paymentslist import PaymentsList
-
-logging.getLogger('payments.payments.payment').setLevel(logging.INFO)
 
 JsonDict: TypeAlias = dict[str, Any]
 

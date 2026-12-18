@@ -19,7 +19,8 @@ from str_to_bool import str_to_bool
 from payments import providers
 from browser import BrowserOptions, setup_logging, html_logger
 from payments.config import get_providers_list, print_available_provider_names
-from payments.payments import PaymentsManager, Payment
+from payments.payments import Payment
+from payments.payments.paymentsmanager import PaymentsManager
 from payments.providers.provider import ProviderConfig
 
 log = setup_logging(__name__)
@@ -151,6 +152,7 @@ def main() -> int:
     if os.getenv('RUNNER_VERSION') and is_elevated():
         raise SystemExit('Covardly refusing to run with elevated privileges (admin/root)'
                          ' in GitHub runner environment')
+    setup_logging(Payment.__module__)
     args = parse_args()
     if args.list_providers:
         print_available_provider_names()
