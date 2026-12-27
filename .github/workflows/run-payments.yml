@@ -24,6 +24,16 @@ on:
         required: false
         default: false
         type: boolean
+      reports_sftp_host:
+        description: 'SFTP endpoint override for this runner'
+        required: false
+        default: ''
+        type: string
+      reports_sftp_port:
+        description: 'SFTP port override for this runner'
+        required: false
+        default: ''
+        type: string
     secrets:
       GMAIL_USERNAME:
         required: true
@@ -37,10 +47,6 @@ on:
         required: true
       CREDENTIALS:
         required: true
-      REPORTS_TS_HOST_IP:
-        required: true
-      REPORTS_TS_PORT:
-        required: true
       REPORTS_USER:
         required: true
       REPORTS_SSH_KEY:
@@ -51,6 +57,8 @@ jobs:
     # noinspection GrazieInspection
     # Ignore inspection error on '.github' folder name (as the proper service name is apparently GitHub)
     env:
+      REPORTS_SFTP_HOST: ${{ inputs.reports_sftp_host || secrets.REPORTS_TS_HOST_IP }}
+      REPORTS_SFTP_PORT: ${{ inputs.reports_sftp_port || secrets.REPORTS_TS_PORT }}
       ACTUAL_CONTENT:          actual.txt
       BROWSER_LOG_FILENAME:    ${{ inputs.debug_workflow && format('{0}/testdata/test_trace.log', github.workspace) || 'trace.log' }}
       BROWSER_LOG_TO_CONSOLE:  false
@@ -182,8 +190,8 @@ jobs:
       if: ${{ github.run_attempt > 1 && !contains(env.SCRIPT_OUTPUT, 'test_') }}
       shell: pwsh
       run: |
-        $targetHost = "${{ secrets.REPORTS_TS_HOST_IP }}"
-        $targetPort = [int]"${{ secrets.REPORTS_TS_PORT }}"
+        $targetHost = "${{ env.REPORTS_SFTP_HOST }}"
+        $targetPort = [int]"${{ env.REPORTS_SFTP_PORT }}"
         $timeoutMs = 3000
     
         try {
@@ -239,8 +247,8 @@ jobs:
       continue-on-error: true
       shell: pwsh
       env:
-        SFTP_HOST: ${{ secrets.REPORTS_TS_HOST_IP }}
-        SFTP_PORT: ${{ secrets.REPORTS_TS_PORT }}
+        SFTP_HOST: ${{ env.REPORTS_SFTP_HOST }}
+        SFTP_PORT: ${{ env.REPORTS_SFTP_PORT }}
         SFTP_USER: ${{ secrets.REPORTS_USER }}
         SSH_KEY_PATH: ${{ steps.rerunsshkey.outputs.key_path }}
         REMOTE_DIR: upload/data/payments
@@ -430,8 +438,8 @@ jobs:
       id: reports
       shell: pwsh
       run: |
-        $targetHost = "${{ secrets.REPORTS_TS_HOST_IP }}"
-        $targetPort = [int]"${{ secrets.REPORTS_TS_PORT }}"
+        $targetHost = "${{ env.REPORTS_SFTP_HOST }}"
+        $targetPort = [int]"${{ env.REPORTS_SFTP_PORT }}"
         $timeoutMs = 3000
     
         try {
@@ -481,8 +489,8 @@ jobs:
       if: steps.reports.outputs.reachable == 'true'
       shell: pwsh
       env:
-        SFTP_HOST: ${{ secrets.REPORTS_TS_HOST_IP }}
-        SFTP_PORT: ${{ secrets.REPORTS_TS_PORT }}   # np. 22
+        SFTP_HOST: ${{ env.REPORTS_SFTP_HOST }}
+        SFTP_PORT: ${{ env.REPORTS_SFTP_PORT }}   # np. 22
         SFTP_USER: ${{ secrets.REPORTS_USER }}   # np. uploader
         SSH_KEY_PATH: ${{ steps.sshkey.outputs.key_path }}
         REMOTE_DIR: upload/logs
@@ -549,8 +557,8 @@ jobs:
       if: steps.reports.outputs.reachable == 'true'
       shell: pwsh
       env:
-        SFTP_HOST: ${{ secrets.REPORTS_TS_HOST_IP }}
-        SFTP_PORT: ${{ secrets.REPORTS_TS_PORT }}   # np. 22
+        SFTP_HOST: ${{ env.REPORTS_SFTP_HOST }}
+        SFTP_PORT: ${{ env.REPORTS_SFTP_PORT }}   # np. 22
         SFTP_USER: ${{ secrets.REPORTS_USER }}   # np. uploader
         SSH_KEY_PATH: ${{ steps.sshkey.outputs.key_path }}
         REMOTE_DIR: upload/data/payments
