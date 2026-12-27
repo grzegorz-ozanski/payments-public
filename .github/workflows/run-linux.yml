@@ -18,6 +18,8 @@ jobs:
       runner_label: '["self-hosted", "Linux"]'
       event_name: ${{ github.event_name }}
       browser_profile_dir: '/runner/_work/payments'
+      reports_sftp_host: reports-sftp
+      reports_sftp_port: '22'
     secrets:
       GMAIL_USERNAME: ${{ secrets.GMAIL_USERNAME }}
       GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
@@ -25,7 +27,5 @@ jobs:
       BROWSER_REPO_TOKEN: ${{ secrets.BROWSER_REPO_TOKEN }}
       PAYMENTS_TESTDATA_REPO_TOKEN: ${{ secrets.TESTDATA_REPO_TOKEN }}
       CREDENTIALS: ${{ secrets.CREDENTIALS }}
-      REPORTS_TS_HOST_IP: ${{ secrets.REPORTS_TS_HOST_IP }}
-      REPORTS_TS_PORT: ${{ secrets.REPORTS_TS_PORT }}
       REPORTS_USER: ${{ secrets.REPORTS_USER }}
       REPORTS_SSH_KEY: ${{ secrets.REPORTS_SSH_KEY }}
