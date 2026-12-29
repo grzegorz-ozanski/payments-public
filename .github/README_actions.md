@@ -13,9 +13,15 @@ Both verify cross-platform compatibility and ensure headless browser automation 
 
 Located in `scripts/`, these PowerShell scripts are used in the CI process:
 
-- `compare-output.ps1` — Compares test output with reference data
+- `compare-output.ps1` — Compares output with reference data and uses `Get-PaymentNotices` to summarize changes for the scheduled BROKEN email
 - `compare-status.ps1` — Detects if job status has changed (e.g., FAILED → PASSED)
 - `mask-env-secrets.ps1` — Hides sensitive data from logs
+
+The BROKEN email lists each reason once. A new entry or a change from zero to a
+nonzero balance triggers a new payment notice. A change back to zero triggers a
+cleared balance notice. Both compare against the reference file. Login failures
+and incomplete results have separate notices. The messages omit provider names,
+locations, amounts, dates and error text. Use the run link to investigate.
 
 ## 🔐 Reference Data
 

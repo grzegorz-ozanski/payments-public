@@ -11,6 +11,7 @@ from selenium.webdriver.common.by import By
 from browser import Locator
 from payments.tests.mocks import DummyProvider, MockBrowser
 from payments.payments import DueDate, Amount
+from payments.payments.paymentslist import PaymentsList
 from payments.providers.provider import Provider
 
 
@@ -74,15 +75,28 @@ def test_login_waits_for_explicit_success_element() -> None:
     assert provider.logged_in is True
 
 
+@pytest.mark.parametrize('error', [None, RuntimeError('private browser diagnostics')])
+def test_login_failure_has_a_fixed_json_reason(error: Exception | None) -> None:
+    provider = DummyProvider()
+    provider.logged_in = False
+    with patch.object(provider, 'login', side_effect=error), patch('payments.providers.provider.log.web_error'):
+        payments = provider.get_payments(MockBrowser())
+
+    entries = PaymentsList(payments).json()[provider.name]['payments']
+    assert entries and all(item['reason'] == 'login failed' for item in entries)
+
+
 @patch('payments.providers.secrets.core.Secret.get', return_value='dummy')
 def test_payments_fetch_error(mock_cred: Any, capsys: CaptureFixture[str]) -> None:
-    """Test whether payments are sorted according to known locations."""
+    """Fetch errors remain distinct from login failures."""
     assert mock_cred is not None
     provider = DummyProvider(
         locations=('Sezamowa', 'Bryla', 'Hodowlana'),
     )
-    with patch.object(provider, '_fetch_payments', side_effect=RuntimeError('Awaria')):
+    with (patch.object(provider, '_fetch_payments', side_effect=RuntimeError('Awaria')),
+          patch('payments.providers.provider.log.web_error')):
         payments = provider.get_payments(MockBrowser())
+    assert all(p.failure_reason == 'fetch failed' for p in payments)
     assert [p.location for p in payments] == ['Sezamowa', 'Bryla', 'Hodowlana']
     assert all(p.due_date == DueDate.unknown and
                p.amount == Amount.unknown and

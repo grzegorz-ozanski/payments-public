@@ -12,6 +12,7 @@ $ErrorActionPreference = 'Stop'
 function Write-IfExists {
   param (
     [Parameter(Mandatory = $true, Position=0)]
+    [AllowEmptyCollection()]
     [Object[]]$Data,
     [Parameter(Position=1)]
     [string]$Path
@@ -26,36 +27,28 @@ function Write-IfExists {
 function Write-Status {
   param (
     [Parameter(Mandatory = $true, Position=0)]
-    [string]$Status
+    [string]$Status,
+    [string[]]$Notices
   )
 
-  Write-IfExists "status=${Status}" ${env:GITHUB_OUTPUT}
+  $lines = @("status=${Status}")
+  if ($Notices) {
+    $lines += @("notices<<EOF") + $Notices + @("EOF")
+  }
+  Write-IfExists $lines ${env:GITHUB_OUTPUT}
 }
 
 function Update-ResultJsonStatuses {
   param (
     [Parameter(Mandatory = $true, Position=0)]
-    [string]$Path,
+    [object]$Results,
     [Parameter(Mandatory = $true, Position=1)]
     [string[]]$Providers
   )
 
-  Write-Host "Updating JSON results"
-  if (-not $Path -or -not (Test-Path $Path)) {
-    Write-Host "JSON results file not found, exiting"
-    return
-  }
-
-  $uniqueProviders = $Providers | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
-  if (-not $uniqueProviders) {
-    Write-Host "No unique providers, exiting"
-    return
-  }
-
-  $json = Get-Content $Path -Raw | ConvertFrom-Json
-  Write-Host "Processing providers data"
-  foreach ($provider in $uniqueProviders) {
-    $providerData = $json.PSObject.Properties[$provider]
+  Write-Host "Updating JSON results`nProcessing providers data"
+  foreach ($provider in $Providers) {
+    $providerData = $Results.PSObject.Properties[$provider]
     if (-not $providerData) {
       Write-Host "No data for provider '$provider', skipping"
       continue
@@ -72,9 +65,6 @@ function Update-ResultJsonStatuses {
       }
     }
   }
-
-  $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-  [System.IO.File]::WriteAllText($Path, ($json | ConvertTo-Json -Depth 100), $utf8NoBom)
 }
 
 function Compare-Lines {
@@ -236,6 +226,76 @@ function Get-ComparisonOperations {
   return $operations
 }
 
+function Get-PaymentNotices {
+  param (
+    [Parameter(Mandatory = $true, Position=0)]
+    [object[]]$Operations,
+    [Parameter(Position=1)]
+    [object]$Results
+  )
+
+  $pattern = '^(?<Provider>\S+)\s+(?<Amount>\S+)\s+(?<Location>\S+)\s+' +
+             '(?<DueDate>\d{2}-\d{2}-\d{4}|<unknown>|\{\{IGNORE\}\})' +
+             '(?:\s+(?<Comment>.+))?$'
+
+  # Only fixed messages may leave this function. Rows can contain private details
+  # and even multiple lines of browser diagnostics.
+  $rows = foreach ($op in $Operations) {
+    if ($op.Type -eq 'equal') { continue }
+    if ($op.Line -notmatch $pattern) { continue }
+    [PSCustomObject]@{
+      Provider = $Matches.Provider
+      Amount = $Matches.Amount
+      Location = $Matches.Location
+      DueDate = $Matches.DueDate
+      HasComment = [bool]$Matches.Comment
+      LoginError = $Matches.Amount -eq '<unknown>' -and $Matches.Comment -eq '#Login error'
+      Added = $op.Type -eq 'add'
+    }
+  }
+
+  # Several invoices can share a location. Compare counts after unchanged
+  # rows have been matched, without relying on the order of the remaining rows.
+  $notices = foreach ($group in ($rows | Group-Object Provider, Location)) {
+    $before = @($group.Group | Where-Object { !$_.Added })
+    $after = @($group.Group | Where-Object Added)
+    $provider = $group.Group[0].Provider
+    # Text-only runs have no structured reason, just the fixed login marker.
+    $reasons = $Results.$provider.payments.reason
+    if ($reasons -contains 'login failed' -or (!$reasons -and $after.LoginError -contains $true)) {
+      'Could not log in to a provider.'
+      continue
+    }
+    # A failed fetch can return a placeholder zero with a diagnostic comment.
+    if ($after | Where-Object { $_.Amount -eq '<unknown>' -or $_.DueDate -eq '<unknown>' -or $_.HasComment }) {
+      'Could not retrieve complete payment details.'
+      continue
+    }
+    if ($group.Group | Where-Object { $_.Amount -notmatch '^-?\d+,\d{2}$' }) {
+      'Other payment details changed.'
+      continue
+    }
+
+    $oldZero = @($before | Where-Object Amount -eq '0,00').Count
+    $newZero = @($after | Where-Object Amount -eq '0,00').Count
+    $oldNonzero = $before.Count - $oldZero
+    $newNonzero = $after.Count - $newZero
+    if ($after.Count -gt $before.Count -or $newNonzero -gt $oldNonzero) {
+      'New payment detected.'
+    } elseif ($newZero -gt $oldZero -and $newNonzero -lt $oldNonzero) {
+      'Payment balance cleared.'
+    } else {
+      'Other payment details changed.'
+    }
+  }
+
+  if ($notices) {
+    $notices | Sort-Object -Unique
+  } else {
+    'Payment output differs from the reference.'
+  }
+}
+
 function Read-NormalizedLines {
   param (
     [Parameter(Mandatory = $true, Position=0)]
@@ -258,13 +318,13 @@ function Read-NormalizedLines {
 
 if (-not (Test-Path $Actual)) {
   Write-Host "Actual not found, assuming change"
-  Write-Status "changed"
+  Write-Status "changed" -Notices "Payment results are missing."
   Exit 0
 }
 
 if (-not (Test-Path $Expected)) {
   Write-Host "Reference not found, assuming change"
-  Write-Status "changed"
+  Write-Status "changed" -Notices "The reference file is missing."
   Exit 0
 }
 
@@ -277,7 +337,8 @@ $_ignore_whitespace = [bool]($_actual -match '<unknown>')
 $_diff = @()
 $_changedProviders = @()
 
-foreach ($operation in (Get-ComparisonOperations $_expected $_actual $_ignore_whitespace)) {
+$_operations = @(Get-ComparisonOperations $_expected $_actual $_ignore_whitespace)
+foreach ($operation in $_operations) {
   switch ($operation.Type) {
     "equal" {
       $_diff += "✔ $($operation.Line)"
@@ -293,19 +354,28 @@ foreach ($operation in (Get-ComparisonOperations $_expected $_actual $_ignore_wh
   }
 }
 
-if ($($_diff -join "") -match "➖|➕") {
+if ($_operations.Type -contains 'add' -or $_operations.Type -contains 'delete') {
   Write-Host "🔍 Differences found:"
   $_diff | Write-Host
-  if ($ResultJson) {
+  $_results = $null
+  if ($ResultJson -and (Test-Path -LiteralPath $ResultJson)) {
+    $_results = Get-Content -LiteralPath $ResultJson -Raw | ConvertFrom-Json
+  }
+  # Capture the original failure before the comparison overwrites its reason.
+  $_notices = Get-PaymentNotices -Operations $_operations -Results $_results
+  if ($_results) {
     $_providersToUpdate = @($_changedProviders | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
     if ($_providersToUpdate.Count -gt 0) {
-      Update-ResultJsonStatuses -Path $ResultJson -Providers $_providersToUpdate
+      Update-ResultJsonStatuses -Results $_results -Providers $_providersToUpdate
+      $_results | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $ResultJson -Encoding utf8NoBOM -NoNewline
+    } else {
+      Write-Host "No providers identified in the diff, skipping JSON update."
     }
   }
   Write-IfExists $_actual $ComparedActual
   Write-IfExists $_expected $ComparedExpected
   Write-IfExists $_diff $Diff
-  Write-Status "changed"
+  Write-Status "changed" -Notices $_notices
 } else {
   Write-Host "✅ No changes."
   Write-Status "unchanged"

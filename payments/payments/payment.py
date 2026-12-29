@@ -234,7 +234,8 @@ class Payment:
                  location: str,
                  due_date: DueDate | DueDateT | None = '',
                  amount: Amount | AmountT | None = '0,0',
-                 comment: str = '') -> None:
+                 comment: str = '',
+                 failure_reason: str = '') -> None:
         """
         Payment constructor
 
@@ -243,6 +244,7 @@ class Payment:
         :param due_date: due date
         :param amount: amount
         :param comment: comment
+        :param failure_reason: Failure category for the JSON report, separate from diagnostic text
         """
 
         self.amount = Amount.create_from(amount)
@@ -250,6 +252,7 @@ class Payment:
         self.location = location
         self.provider = provider
         self.comment = comment
+        self.failure_reason = failure_reason
         log.debug('Created payment object:'
                   'provider=%s, location=%s, '
                   'due_date=%s, amount=%s, comment=%s'

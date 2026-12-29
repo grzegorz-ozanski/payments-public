@@ -608,21 +608,21 @@ jobs:
         || steps.statuscheck.outputs.transition == 'FIXED'
       id: emailbody
       shell: pwsh
+      env:
+        PAYMENT_NOTICES: ${{ steps.compare.outputs.notices }}
       run: |
+        $details = ""
+        if ("${{ steps.statuscheck.outputs.transition }}" -eq "BROKEN") {
+          $details = "`n`n$env:PAYMENT_NOTICES"
+          $details += "`n`nIf the payment changes were expected, consider updating the reference file."
+        }
         $body = @"
         ${{ github.repository }} GitHub Actions scheduled job execution status changed
-        from "${{ steps.statuscheck.outputs.previous }}" to "${{ steps.statuscheck.outputs.current }}"
-    
+        from "${{ steps.statuscheck.outputs.previous }}" to "${{ steps.statuscheck.outputs.current }}"$details
+
         ➤ View artifact and logs:
         https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
         "@
-    
-        if ("${{ steps.statuscheck.outputs.transition }}" -ne "FIXED") {
-            $body += @"
-
-        If this was expected, consider updating ${{ env.REFERENCE_OUTPUT }}
-        "@
-        }
         "body<<EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
         $body       | Out-File -FilePath $env:GITHUB_OUTPUT -Append
         "EOF"       | Out-File -FilePath $env:GITHUB_OUTPUT -Append

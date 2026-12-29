@@ -72,7 +72,7 @@ class PaymentsList:
                 'due_date': payment.due_date.value.strftime('%d-%m-%Y'),
                 'comment': payment.comment,
                 'status': 'failure' if payment.amount.is_unknown() else 'success',
-                'reason': ''
+                'reason': payment.failure_reason
             })
         return result
 

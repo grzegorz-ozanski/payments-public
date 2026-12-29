@@ -148,30 +148,32 @@ class Provider:
     def get_payments(self, browser: Browser) -> list[Payment]:
         """Log in and fetch payments, return fallback on failure."""
         with log.browser(browser):
+            failure_reason = 'login failed'
             try:
                 message = f'Getting payments for service {self.name}...'
                 log.debug(message)
                 print_progress('logging in...')
                 self.login(browser)
                 if self.logged_in:
+                    failure_reason = 'fetch failed'
                     print_progress('fetching payments...')
                     payments = sorted(self._fetch_payments(browser),
                                       key=lambda value: self._location_order.get(value.location, float('inf')))
                     print_done('done.')
                 else:
-                    payments = self._default_payments('Login error')
+                    payments = self._default_payments('Login error', failure_reason)
             except (LoginError, FetchError, CredentialsError) as e:
                 msg = f'{e.__class__.__name__}: {str(e)}'
                 log.exception(msg)
                 print(msg)
                 log.web_error()
-                payments = self._default_payments(e.reason)
+                payments = self._default_payments(e.reason, failure_reason)
             except Exception as e:
                 msg = f'{e.__class__.__name__}: {str(e)}\nCannot get payments for service {self.name}!'
                 log.exception(msg)
                 print(msg)
                 log.web_error()
-                payments = self._default_payments(str(e))
+                payments = self._default_payments(str(e), failure_reason)
             finally:
                 self.logout(browser)
             return payments
@@ -262,12 +264,13 @@ class Provider:
                 except TimeoutException:
                     log.debug('Timeout expired waiting for button %s to disappear!', overlay_button)
 
-    def _default_payments(self, message: str = '') -> list[Payment]:
+    def _default_payments(self, message: str, failure_reason: str) -> list[Payment]:
         return [Payment(self.name,
                         location,
                         None,
                         None,
-                        message)
+                        message,
+                        failure_reason)
                 for location in self.locations]
 
     def _is_logged_in(self, browser: Browser) -> bool:
